@@ -4,6 +4,16 @@ This profile builds the native archive consumed by Moonrun's default `v8` Cargo 
 
 The patch prevents JS functions from entering the TurboFan optimization tier. Wasm uses its normal optimizing entry. Disabling V8 Intl removes an indirect dependency that the upstream adapter needs for its ICU locale functions, so the patch declares ICU common directly on the adapter target.
 
+## Where Moonrun picks up the archive
+
+Moonrun's default `v8` feature selects the Rust crate pinned in Moon's `Cargo.lock`. At build time that crate reads `RUSTY_V8_ARCHIVE` and links the selected archive into the `moonrun` executable. To try a build from this profile, run the following command in the Moon workspace with `CANDIDATE_ARCHIVE` pointing to the matching compressed archive.
+
+```sh
+RUSTY_V8_ARCHIVE="$CANDIDATE_ARCHIVE" cargo build --release --locked -p moonrun
+```
+
+Moon CI already downloads the official archive from `denoland/rusty_v8` and sets this variable before Cargo runs. The proposed first consumer is an opt-in macOS arm64 job in Moon's conformance workflow. Once a versioned candidate is available, that job can select it through the same setup action. Include the producer revision in both its download cache key and its archive pathname so Cargo can distinguish successive builds of the same V8 version. Switching release builds can be reviewed separately after conformance and performance checks on the supported targets. [Moon archive setup](https://github.com/moonbitlang/moon/blob/152033ac3633b5f5e4477ddeee6053a4fe40426b/.github/actions/setup-rusty-v8/action.yml#L35-L76) · [Moonrun conformance workflow](https://github.com/moonbitlang/moon/blob/152033ac3633b5f5e4477ddeee6053a4fe40426b/.github/workflows/moonrun-conformance.yml#L69-L104)
+
 ## Build the archive
 
 Start in the producer repository. Set `V8_CRATE` to the absolute path of the [source package on crates.io](https://static.crates.io/crates/v8/v8-137.3.0.crate). The recipe targets arm64 macOS and assumes a fresh build directory, Python 3 available as `python`, GN, Ninja, Chromium Clang and the target SDK. The package includes `tools/ninja_gn_binaries.py` and `tools/clang/scripts/update.py` to retrieve its pinned tools.
