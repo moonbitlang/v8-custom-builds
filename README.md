@@ -2,8 +2,9 @@
 
 This repository builds Moonrun's trimmed **wee8 Wasm runtime** and its Rust
 ownership wrapper. The consumer is `crates/moonrun` in `moonbitlang/moon`.
-Moonrun's rusty_v8 backend uses upstream Deno artifacts; its wasmtime backend is
-independent. This producer does not build rusty_v8's adapter or Rust V8 bindings.
+Moonrun's default V8 backend uses the upstream rusty_v8 bindings. The
+[Moonrun build profile](profiles/moonrun/README.md) produces an alternative
+native archive for that backend, selected with `RUSTY_V8_ARCHIVE`.
 
 ## Repository structure
 
