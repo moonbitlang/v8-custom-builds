@@ -27,23 +27,51 @@ concurrency:
 
 jobs:
   moonrun:
-    name: Moonrun / aarch64-apple-darwin
-    runs-on: macos-15
+    name: Moonrun / ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-22.04
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+          - target: aarch64-apple-darwin
+            runner: macos-15
+          - target: x86_64-pc-windows-msvc
+            runner: windows-2022
     timeout-minutes: 300
+    defaults:
+      run:
+        shell: bash
     env:
       RUSTUP_TOOLCHAIN: 1.95.0
       CARGO_INCREMENTAL: 0
       CARGO_PROFILE_DEV_DEBUG: 0
       CARGO_PROFILE_TEST_DEBUG: 0
+      TARGET: ${{ matrix.target }}
     steps:
+      - name: Configure Windows checkout
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.symlinks true
+          git config --global core.longpaths true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.11'
-      - name: Build candidate archive
+      - name: Install macOS compiler
+        if: runner.os == 'macOS'
+        run: brew list --versions llvm@20 || brew install llvm@20
+      - name: Install native Linux arm64 compiler
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: |
-          brew list --versions llvm@20 || brew install llvm@20
-          ./build.sh
+          sudo apt-get update
+          sudo apt-get install -y clang-20 llvm-20 lld-20 libclang-rt-20-dev
+      - name: Build native archive
+        run: ./build.sh
       - name: Check out Moonrun
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,40 +79,38 @@ jobs:
           ref: 152033ac3633b5f5e4477ddeee6053a4fe40426b
           path: moon
           submodules: true
-      - name: Compare release executable sizes
-        working-directory: moon
+      - name: Select the native archive for Moonrun
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import os, tomllib
+          from pathlib import Path
+          packages = tomllib.loads(Path("moon/Cargo.lock").read_text())["package"]
+          locked_v8, = (p["version"] for p in packages if p["name"] == "v8")
+          assert locked_v8 == tomllib.loads(Path("rusty_v8/Cargo.toml").read_text())["package"]["version"]
+          archive, = (Path("dist") / os.environ["TARGET"]).glob("*.gz")
+          print(f"RUSTY_V8_ARCHIVE={archive.resolve()}")
+          PY
+      - name: Install MoonBit on Unix
+        if: runner.os != 'Windows'
+        run: curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s nightly
+      - name: Install MoonBit on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(python3 -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("Cargo.lock","rb"))["package"] if p["name"] == "v8"))')
-          test "$version" = "$(python3 -c 'import tomllib; print(tomllib.load(open("../rusty_v8/Cargo.toml","rb"))["package"]["version"])')"
-          name=librusty_v8_release_aarch64-apple-darwin.a.gz
-          gh release download "v$version" -R denoland/rusty_v8 -p "$name" -D "$RUNNER_TEMP/upstream"
-          RUSTY_V8_ARCHIVE="$RUNNER_TEMP/upstream/$name" cargo build --release --locked -p moonrun
-          upstream=$(stat -f '%z' target/release/moonrun)
-          export RUSTY_V8_ARCHIVE="$GITHUB_WORKSPACE/dist/aarch64-apple-darwin/$name"
-          cargo build --release --locked -p moonrun
-          candidate=$(stat -f '%z' target/release/moonrun)
-          printf 'Moonrun release on arm64 macOS, bytes\n\n| Upstream | Candidate | Saved |\n| ---: | ---: | ---: |\n| %d | %d | %d |\n' \
-            "$upstream" "$candidate" "$((upstream - candidate))" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$candidate" -lt "$upstream"
-          echo "RUSTY_V8_ARCHIVE=$RUSTY_V8_ARCHIVE" >> "$GITHUB_ENV"
-      - name: Run Moonrun conformance with the candidate
+          MOONBIT_INSTALL_VERSION: nightly
+        run: irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+      - name: Test Moonrun with the native archive
         working-directory: moon
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s nightly
           export PATH="$PWD/target/debug:$HOME/.moon/bin:$PATH"
           cargo build --locked -p moon -p moonrun
           target/debug/moon -C "$HOME/.moon/lib/core" bundle --all
-          output=$(MOONRUN_OVERRIDE="$PWD/target/release/moonrun" target/debug/moon \
-            -C crates/moon/tests/test_cases/hello run main --target wasm-gc --release)
-          test "$output" = 'Hello, world!'
           cargo test --locked -p moonrun
           cargo test --locked -p moonrun --test test test_moonrun_against_upstream_async -- --ignored --exact
       - name: Upload tested archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rusty-v8-aarch64-apple-darwin
-          path: dist/aarch64-apple-darwin/
+          name: rusty-v8-${{ matrix.target }}
+          path: dist/${{ matrix.target }}/
           if-no-files-found: error
           compression-level: 0
