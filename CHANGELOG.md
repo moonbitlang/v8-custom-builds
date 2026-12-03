@@ -1,10 +1,9 @@
 # Changelog
 
-Notable changes to the MoonBit wee8 runtime, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-The dated section in the tagged commit supplies the corresponding GitHub Release description.
-Unreleased changes are not available through normal downloads until the matching native release is published.
+## Unreleased
 
-## [Unreleased]
+- Build a size-optimized rusty_v8 archive for Moonrun on arm64 macOS. Moonrun consumes the archive through its default `v8` feature and `RUSTY_V8_ARCHIVE`.
+- Retire the wee8 C adapter, patch series and Rust wrapper from the producer. Earlier wee8 releases are available under their original tags.
 
 ## [0.106.0-moonbit.8] - 2026-10-30
 

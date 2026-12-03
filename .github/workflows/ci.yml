@@ -8,36 +8,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
     runs-on: ubuntu-22.04
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check artifact selection and release promotion
-        run: python3 -m unittest discover -s ci -p 'test_*.py' -v
-      - name: Check shell scripts and patches
-        run: |
-          shellcheck build.sh ci/*.sh
-          bash -n build.sh
-          git submodule update --init --checkout --depth=1 rusty_v8
-          git -C rusty_v8 submodule update --init --depth=1 build v8
-          python3 tools/prepare-source.py
-          python3 tools/compare-adapter.py > /dev/null
-      - name: Check public headers as C and C++
-        run: |
-          for extensions in 0 1; do
-            cc -std=c11 -Werror -DLIBWASM_STATIC -DWEE8_EXTENSIONS="$extensions" \
-              -Icustom_wee8/include \
-              -fsyntax-only ci/c-api/headers.c
-            c++ -std=c++17 -Werror -DLIBWASM_STATIC -DWEE8_EXTENSIONS="$extensions" \
-              -Icustom_wee8/include \
-              -x c++ -fsyntax-only ci/c-api/headers.c
-          done
+      - run: shellcheck build.sh
       - name: Check workflows
         env:
           GH_TOKEN: ${{ github.token }}

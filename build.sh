@@ -3,47 +3,81 @@ set -euo pipefail
 cd "$(dirname "$0")"
 root=$PWD
 target=$(rustc -vV | sed -n 's/^host: //p' | tr -d '\r')
-out="$root/dist/$target"
-if [[ -e "$out" ]]; then
-  echo "Move dist/$target aside before rebuilding." >&2
-  exit 1
-fi
-
-# Native builds explicitly opt into source checkout; Cargo consumers skip it.
-git submodule update --init --recursive --checkout --depth=1
-python3 tools/prepare-source.py
-unset DOCS_RS DENO_TRYBUILD V8_FORCE_DEBUG EXTRA_GN_ARGS
-unset GN_ARGS
-cargo build -vv --release --locked --manifest-path tools/native/Cargo.toml \
-  --target "$target" --target-dir "$root/build"
-
+lib=librusty_v8
+ext=a
 case "$target" in
-  *-windows-msvc) c_api=wee8; ext=lib; exe=.exe ;;
-  *) c_api=libwee8; ext=a; exe= ;;
+  aarch64-apple-darwin) clang_base=${CLANG_BASE_PATH:-$(brew --prefix llvm@20)} ;;
+  aarch64-unknown-linux-gnu) clang_base=${CLANG_BASE_PATH:-/usr/lib/llvm-20} ;;
+  x86_64-unknown-linux-gnu) clang_base= ;;
+  x86_64-pc-windows-msvc)
+    clang_base=
+    lib=rusty_v8
+    ext=lib
+    export DEPOT_TOOLS_WIN_TOOLCHAIN=0
+    ;;
+  *) echo "Unsupported Rust host: $target" >&2; exit 1 ;;
 esac
-gn_out="$root/build/$target/release/gn_out"
-mkdir -p "$out"
-gzip -9nc "$gn_out/custom_wee8/obj/v8/$c_api.$ext" > "$out/${c_api}_release_$target.$ext.gz"
-mkdir -p "$root/target/native-checks/$target"
-for probe in wee8-runtime-check cpp-entry-contract runtime-entry-contract generated-builtin-contract \
-             generated-builtin-catalog runtime-catalog runtime-boundaries store-lifetimes module-sharing; do
-  cp "$gn_out/custom_wee8/$probe$exe" "$root/target/native-checks/$target/"
-done
-cp custom_wee8/include/wasm.h "$out/wasm_c_api_$target.h"
-cp custom_wee8/include/wee8.h "$out/wee8_c_api_$target.h"
-cp "$root/licenses/wasm-c-api.txt" "$out/WASM_API_LICENSE_$target.txt"
+profile="$root/profiles/moonrun"
 
-# Keep notices from the complete source tree without archive metadata.
-git -C rusty_v8 ls-files --recurse-submodules -z -- \
-  ':(glob,icase)**/LICENSE*' ':(glob,icase)**/COPYING*' ':(glob,icase)**/NOTICE*' |
+git submodule update --init --checkout --depth=1 rusty_v8
+git -C rusty_v8 submodule update --init --checkout --depth=1 --jobs 4
+mkdir -p build dist
+work=$(mktemp -d "$root/build/moonrun.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+# Patch a separate copy. The pinned checkouts stay reusable across builds.
+mkdir "$work/src" "$work/bin" "$work/package"
+(cd rusty_v8 && git ls-files --recurse-submodules -z | tar -cf - --null -T -) |
+  tar -xf - -C "$work/src"
+cd "$work/src"
+patch -p1 < "$profile/rusty-v8.patch"
+if ! command -v python >/dev/null; then
+  ln -s "$(command -v python3)" "$work/bin/python"
+fi
+export PATH="$work/bin:$work/tools/gn:$work/tools/ninja:$PATH"
+python tools/ninja_gn_binaries.py --dir "$work/tools"
+
+mkdir -p out/moonrun
+cp "$profile/args.gn" out/moonrun/args.gn
+if [[ -n "$clang_base" ]]; then
+  version=$("$clang_base/bin/clang" -dumpversion)
+  major=${version%%.*}
+  if [[ $target == aarch64-unknown-linux-gnu ]]; then
+    # Ubuntu and Chromium give the same compiler-rt archive different paths.
+    # Expose the driver's selected archive under GN's name in the scratch tree.
+    builtins=$("$clang_base/bin/clang" --rtlib=compiler-rt --print-libgcc-file-name)
+    test -f "$builtins"
+    runtime="$work/llvm/lib/clang/$major/lib/$target"
+    mkdir -p "$runtime"
+    ln -s "$builtins" "$runtime/libclang_rt.builtins.a"
+    ln -s "$clang_base/bin" "$work/llvm/bin"
+    clang_base="$work/llvm"
+  fi
+  printf 'clang_base_path = "%s"\nclang_version = "%s"\ntreat_warnings_as_errors = false\n' \
+    "$clang_base" "$major" >> out/moonrun/args.gn
+else
+  python tools/clang/scripts/update.py
+fi
+if [[ $target == aarch64-apple-darwin ]]; then
+  printf 'target_cpu = "arm64"\nuse_lld = false\n' >> out/moonrun/args.gn
+fi
+gn gen out/moonrun
+ninja -C out/moonrun -j "${NINJA_JOBS:-3}" rusty_v8
+
+name="${lib}_release_${target}.${ext}.gz"
+gzip -nc "out/moonrun/obj/$lib.$ext" > "$work/package/$name"
+git -C "$root/rusty_v8" ls-files -z --recurse-submodules -- \
+    ':(glob,icase)**/license*' ':(glob,icase)**/copying' \
+    ':(glob,icase)**/copying.*' ':(glob,icase)**/notice*' |
   while IFS= read -r -d '' notice; do
     printf '\n===== %s =====\n' "$notice"
-    cat "rusty_v8/$notice"
-  done > "$out/NOTICES_$target.txt"
-
-cd "$out"
+    cat "$notice"
+  done > "$work/package/NOTICES.txt"
+cd "$work/package"
 if command -v sha256sum >/dev/null; then
-  sha256sum ./*.gz ./*.h ./*.txt
+  sha256sum "$name" NOTICES.txt > SHA256SUMS
 else
-  shasum -a 256 ./*.gz ./*.h ./*.txt
-fi > "SHA256SUMS_$target"
+  shasum -a 256 "$name" NOTICES.txt > SHA256SUMS
+fi
+mkdir -p "$root/dist/$target"
+mv "$name" NOTICES.txt SHA256SUMS "$root/dist/$target/"
