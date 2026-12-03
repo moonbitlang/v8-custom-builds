@@ -1,0 +1,7 @@
+rusty_v8/0001-link-icu-common.patch
+v8/0001-no-js-optimizer.patch
+v8/0002-no-js-source-parser.patch
+v8/0003-no-regexp-compilation.patch
+v8/0004-no-temporal.patch
+v8/0005-use-general-json-stringifier.patch
+v8/0006-snapshot-only-startup.patch

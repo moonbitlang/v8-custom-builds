@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Build a size-optimized rusty_v8 archive for Moonrun on arm64 macOS. Moonrun consumes the archive through its default `v8` feature and `RUSTY_V8_ARCHIVE`.
+- Build a size-optimized rusty_v8 archive for Moonrun on Linux, macOS and Windows. Moonrun consumes the archive through its default `v8` feature and `RUSTY_V8_ARCHIVE`.
+- Trim JavaScript source parsing, RegExp compilation, Temporal and the optional fast JSON stringifier. Runtime isolates and contexts restore from the startup snapshot.
 - Retire the wee8 C adapter, patch series and Rust wrapper from the producer. Earlier wee8 releases are available under their original tags.
 
 ## [0.106.0-moonbit.8] - 2026-10-30

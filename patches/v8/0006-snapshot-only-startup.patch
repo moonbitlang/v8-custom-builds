@@ -1,0 +1,98 @@
+Subject: Restore runtime isolates and contexts from the startup snapshot
+
+Compile the from-scratch initialization paths into mksnapshot. The
+runtime archive uses the deserialization paths.
+
+diff --git a/BUILD.gn b/BUILD.gn
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -2902,6 +2902,7 @@
+   }
+ 
+   deps = [
++    ":v8_bigint",
+     ":v8_internal_headers",
+     ":v8_libbase",
+     ":v8_tracing",
+@@ -2915,7 +2916,14 @@
+   # Do not publicize any header to remove build dependency.
+   public = []
+ 
+-  sources = [ "src/init/setup-isolate-deserialize.cc" ]
++  # The runtime restores the isolate and its contexts from a startup snapshot.
++  # mksnapshot builds the same sources with the full initialization path.
++  defines = [ "V8_SNAPSHOT_ONLY_STARTUP" ]
++  sources = [
++    "src/execution/isolate.cc",
++    "src/init/bootstrapper.cc",
++    "src/init/setup-isolate-deserialize.cc",
++  ]
+   if (emit_builtins_as_inline_asm) {
+     deps += [ ":asm_to_inline_asm_default" ]
+     sources += [ "$target_gen_dir/embedded.cc" ]
+@@ -3128,12 +3136,15 @@
+ 
+   deps = [
+     ":v8_base_without_compiler",
++    ":v8_bigint",
+     ":v8_initializers",
+     ":v8_tracing",
+   ]
+ 
+   sources = [
+     ### gcmole(all) ###
++    "src/execution/isolate.cc",
++    "src/init/bootstrapper.cc",
+     "src/init/setup-isolate-full.cc",
+   ]
+ 
+@@ -5471,7 +5482,6 @@
+     "src/execution/frames.cc",
+     "src/execution/futex-emulation.cc",
+     "src/execution/interrupts-scope.cc",
+-    "src/execution/isolate.cc",
+     "src/execution/local-isolate.cc",
+     "src/execution/messages.cc",
+     "src/execution/microtask-queue.cc",
+@@ -5571,7 +5581,6 @@
+     "src/ic/ic-stats.cc",
+     "src/ic/ic.cc",
+     "src/ic/stub-cache.cc",
+-    "src/init/bootstrapper.cc",
+     "src/init/icu_util.cc",
+     "src/init/isolate-group.cc",
+     "src/init/startup-data-util.cc",
+diff --git a/src/execution/isolate.cc b/src/execution/isolate.cc
+--- a/src/execution/isolate.cc
++++ b/src/execution/isolate.cc
+@@ -5452,6 +5452,9 @@
+   CHECK_EQ(V8HeapCompressionScheme::base(), cage_base());
+ #endif  // V8_COMPRESS_POINTERS_IN_SHARED_CAGE
+ 
++#ifdef V8_SNAPSHOT_ONLY_STARTUP
++  CHECK_NOT_NULL(shared_heap_snapshot_data);
++#endif
+   const bool create_heap_objects = (shared_heap_snapshot_data == nullptr);
+   // We either have both or none.
+   DCHECK_EQ(create_heap_objects, startup_snapshot_data == nullptr);
+diff --git a/src/init/bootstrapper.cc b/src/init/bootstrapper.cc
+--- a/src/init/bootstrapper.cc
++++ b/src/init/bootstrapper.cc
+@@ -7106,6 +7106,9 @@
+     DCHECK_EQ(global_proxy->GetCreationContext(), *native_context());
+     DCHECK(!global_proxy->IsDetachedFrom(native_context()->global_object()));
+   } else {
++#ifdef V8_SNAPSHOT_ONLY_STARTUP
++    return;
++#else
+     DCHECK(native_context().is_null());
+ 
+     Isolate::EnableRoAllocationForSnapshotScope enable_ro_allocation(isolate);
+@@ -7142,6 +7145,7 @@
+       double ms = timer.Elapsed().InMillisecondsF();
+       PrintF("[Initializing context from scratch took %0.3f ms]\n", ms);
+     }
++#endif  // V8_SNAPSHOT_ONLY_STARTUP
+   }
+ 
+   native_context()->set_microtask_queue(

@@ -14,6 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: shellcheck build.sh
+      - name: Check that the series lists each patch once
+        run: diff -u <(git -C patches ls-files -- '*.patch' | sort) <(sort patches/series)
       - name: Check workflows
         env:
           GH_TOKEN: ${{ github.token }}

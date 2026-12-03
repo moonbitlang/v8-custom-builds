@@ -30,7 +30,15 @@ mkdir "$work/src" "$work/bin" "$work/package"
 (cd rusty_v8 && git ls-files --recurse-submodules -z | tar -cf - --null -T -) |
   tar -xf - -C "$work/src"
 cd "$work/src"
-patch -p1 < "$profile/rusty-v8.patch"
+while IFS= read -r entry; do
+  case "$entry" in
+    rusty_v8/*) upstream=. ;;
+    v8/*) upstream=v8 ;;
+    *) echo "Unknown patch target: $entry" >&2; exit 1 ;;
+  esac
+  echo "Applying $entry"
+  patch -d "$upstream" -p1 -F 0 < "$root/patches/$entry"
+done < "$root/patches/series"
 if ! command -v python >/dev/null; then
   ln -s "$(command -v python3)" "$work/bin/python"
 fi
