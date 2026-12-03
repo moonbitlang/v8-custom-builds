@@ -19,7 +19,7 @@ The upstream Rust crate links the selected archive into Moonrun. Moon CI already
 
 On arm64 macOS, install the Xcode command line tools, Python 3 and LLVM 20 (`brew install llvm@20`). Run `./build.sh` from a Git checkout. Set `CLANG_BASE_PATH` for a different LLVM 20 installation or `NINJA_JOBS` to adjust parallelism. The script checks out the pinned sources, fetches their GN and Ninja, and writes the compressed archive, license notices and SHA-256 manifest to `dist/aarch64-apple-darwin/`.
 
-The [GN arguments](profiles/moonrun/args.gn) and [compiler wrapper](profiles/moonrun/size-cc.sh) control which features get built and which sources use size optimization. The [source patch](profiles/moonrun/rusty-v8.patch) declares ICU Common for the upstream adapter's locale functions with V8 Intl disabled, and skips the JS TurboFan compilation entry. Wasm uses V8's normal compilation path and startup snapshot.
+The [GN arguments](profiles/moonrun/args.gn) select the V8 features to build. Upstream GN targets choose their usual release optimization levels. The [source patch](profiles/moonrun/rusty-v8.patch) declares ICU Common for the upstream adapter's locale functions with V8 Intl disabled, and skips the JS TurboFan compilation entry. Wasm uses V8's normal compilation path and startup snapshot.
 
 CI builds a pinned Moonrun with both the official and candidate archives using the same release profile. The workflow summary reports both executable sizes in bytes. A smaller candidate must also run a compiled MoonBit program and pass the default Moonrun tests and the upstream async suite before CI uploads it.
 

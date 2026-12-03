@@ -35,7 +35,6 @@ clang_base_path = "$clang_base"
 clang_version = "20"
 use_lld = false
 treat_warnings_as_errors = false
-cc_wrapper = "$profile/size-cc.sh"
 GN
 gn gen out/moonrun
 ninja -C out/moonrun -j "${NINJA_JOBS:-3}" rusty_v8
