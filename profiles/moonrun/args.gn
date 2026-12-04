@@ -8,5 +8,6 @@ v8_enable_maglev = false
 v8_enable_sparkplug = false
 v8_enable_disassembler = false
 v8_enable_test_features = false
+v8_wasm_random_fuzzers = false
 v8_enable_object_print = false
 v8_enable_debugging_features = false
