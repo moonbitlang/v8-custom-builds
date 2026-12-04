@@ -1,0 +1,15 @@
+Subject: Link ICU Common for the C++ adapter
+
+The adapter uses ICU locale functions even when V8 Intl is disabled.
+
+diff --git a/BUILD.gn b/BUILD.gn
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -6,6 +6,7 @@
+   sources = [ "src/binding.cc" ]
+   deps = [
+     "//build/config:shared_library_deps",
++    "//third_party/icu:icuuc",
+     "//v8:v8",
+     "//v8:v8_libbase",
+     "//v8:v8_libplatform",

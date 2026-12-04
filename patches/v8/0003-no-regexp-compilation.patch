@@ -1,0 +1,64 @@
+Subject: Disable RegExp compilation
+
+New patterns and lazy compilation of existing patterns must raise a
+catchable exception in both Irregexp and the experimental engine.
+
+diff --git a/src/regexp/regexp.h b/src/regexp/regexp.h
+--- a/src/regexp/regexp.h
++++ b/src/regexp/regexp.h
+@@ -71,6 +71,9 @@
+ 
+ class RegExp final : public AllStatic {
+  public:
++  // Moonrun accepts Wasm and does not compile new RegExp patterns.
++  static constexpr bool kAllowCompilation = false;
++
+   // Whether the irregexp engine generates interpreter bytecode.
+   static bool CanGenerateBytecode();
+ 
+diff --git a/src/regexp/regexp.cc b/src/regexp/regexp.cc
+--- a/src/regexp/regexp.cc
++++ b/src/regexp/regexp.cc
+@@ -202,6 +202,9 @@
+                                           DirectHandle<String> pattern,
+                                           RegExpFlags flags,
+                                           uint32_t backtrack_limit) {
++  if constexpr (!RegExp::kAllowCompilation) {
++    THROW_NEW_ERROR(isolate, NewError(MessageTemplate::kUnsupported));
++  }
+   DCHECK(pattern->IsFlat());
+ 
+   // Caching is based only on the pattern and flags, but code also differs when
+@@ -622,6 +625,10 @@
+                                  DirectHandle<IrRegExpData> re_data,
+                                  DirectHandle<String> sample_subject,
+                                  bool is_one_byte) {
++  if constexpr (!RegExp::kAllowCompilation) {
++    isolate->Throw(*isolate->factory()->NewError(MessageTemplate::kUnsupported));
++    return false;
++  }
+   // Since we can't abort gracefully during compilation, check for sufficient
+   // stack space (including the additional gap as used for Turbofan
+   // compilation) here in advance.
+diff --git a/src/regexp/experimental/experimental.cc b/src/regexp/experimental/experimental.cc
+--- a/src/regexp/experimental/experimental.cc
++++ b/src/regexp/experimental/experimental.cc
+@@ -12,6 +12,7 @@
+ #include "src/regexp/experimental/experimental-interpreter.h"
+ #include "src/regexp/regexp-parser.h"
+ #include "src/regexp/regexp-result-vector.h"
++#include "src/regexp/regexp.h"
+ #include "src/utils/ostreams.h"
+ 
+ namespace v8::internal {
+@@ -78,6 +79,10 @@
+ // Compiles source pattern, but doesn't change the regexp object.
+ std::optional<CompilationResult> CompileImpl(
+     Isolate* isolate, DirectHandle<IrRegExpData> re_data) {
++  if constexpr (!RegExp::kAllowCompilation) {
++    isolate->Throw(*isolate->factory()->NewError(MessageTemplate::kUnsupported));
++    return std::nullopt;
++  }
+   Zone zone(isolate->allocator(), ZONE_NAME);
+ 
+   DirectHandle<String> source(re_data->source(), isolate);

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/build.yml'
       - '.gitmodules'
       - 'build.sh'
+      - 'patches/**'
       - 'profiles/moonrun/**'
       - 'rusty_v8'
   push:
@@ -14,6 +15,7 @@ on:
       - '.github/workflows/build.yml'
       - '.gitmodules'
       - 'build.sh'
+      - 'patches/**'
       - 'profiles/moonrun/**'
       - 'rusty_v8'
   workflow_dispatch:

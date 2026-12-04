@@ -1,15 +1,10 @@
---- a/BUILD.gn
-+++ b/BUILD.gn
-@@ -6,6 +6,7 @@
-   sources = [ "src/binding.cc" ]
-   deps = [
-     "//build/config:shared_library_deps",
-+    "//third_party/icu:icuuc",
-     "//v8:v8",
-     "//v8:v8_libbase",
-     "//v8:v8_libplatform",
---- a/v8/src/codegen/compiler.cc
-+++ b/v8/src/codegen/compiler.cc
+Subject: Skip TurboFan optimization of JavaScript functions
+
+The Wasm optimizing compiler has a separate entry point.
+
+diff --git a/src/codegen/compiler.cc b/src/codegen/compiler.cc
+--- a/src/codegen/compiler.cc
++++ b/src/codegen/compiler.cc
 @@ -1417,6 +1417,9 @@
    DCHECK(shared->is_compiled());
  
