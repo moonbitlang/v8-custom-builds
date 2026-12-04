@@ -21,9 +21,9 @@ Run `./build.sh` from a Git checkout with Rust and Python 3 installed. On macOS,
 
 The [GN arguments](profiles/moonrun/args.gn) select V8 features and retain the upstream release optimization levels. Each patch targets one upstream checkout. The [patch series](patches/series) lists them in build order.
 
-The rusty_v8 adapter links ICU Common for its locale functions. The V8 profile uses the upstream Wasm compiler. JavaScript source compilation and RegExp compilation report exceptions. The profile skips JS TurboFan optimization and uses the general JSON stringifier. The context omits `Temporal` and `Date.prototype.toTemporalInstant`, including when `--harmony-temporal` is set.
+The rusty_v8 adapter links ICU Common for its locale functions. The V8 profile uses the upstream Wasm compiler. JavaScript source compilation, RegExp compilation and matching, and JavaScript `String.prototype.split` report exceptions. MoonBit string splitting and Regex remain available on Wasm. The profile skips JS TurboFan optimization and uses the general JSON stringifier. The context omits `Temporal` and `Date.prototype.toTemporalInstant`, including when `--harmony-temporal` is set.
 
-The [C++ builtin entry patch](patches/v8/0005-share-cpp-builtin-entries.patch) gives builtin dispatch and snapshot generation the same native address for each ID. Feature patches select C++ entries through `BUILTIN_LIST_DISABLED_CPP`. The [Temporal patch](patches/v8/0006-no-temporal.patch) reuses V8's declaration blocks to select those entries.
+The [C++ builtin entry patch](patches/v8/0002-share-cpp-builtin-entries.patch) gives builtin dispatch and snapshot generation the same native address for each ID. Feature patches select C++ entries through `BUILTIN_LIST_DISABLED_CPP`. The [Temporal patch](patches/v8/0004-no-temporal.patch) reuses V8's declaration blocks to select those entries. The final three patches disable JS source parsing and RegExp compilation and matching, which V8 Inspector uses for expression evaluation and pattern matching.
 
 Each native runner builds its archive, links a pinned Moonrun against it, and runs the default Moonrun tests and the upstream async suite before uploading the archive.
 

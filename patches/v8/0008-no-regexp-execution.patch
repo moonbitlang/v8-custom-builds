@@ -1,0 +1,202 @@
+Subject: Disable RegExp matching in the Moonrun profile
+
+Generate throwing bodies for the public matching methods and internal fast
+paths, keeping their builtin IDs and calling conventions. Reject matching
+in the runtime as well. The two interpreter trampolines use the existing
+retry protocol to reach the runtime, where V8 can allocate an exception.
+
+diff --git a/src/builtins/setup-builtins-internal.cc b/src/builtins/setup-builtins-internal.cc
+--- a/src/builtins/setup-builtins-internal.cc
++++ b/src/builtins/setup-builtins-internal.cc
+@@ -7,12 +7,14 @@
+ #include "src/builtins/builtins-inl.h"
+ #include "src/builtins/profile-data-reader.h"
+ #include "src/codegen/assembler-inl.h"
++#include "src/codegen/code-stub-assembler.h"
+ #include "src/codegen/compiler.h"
+ #include "src/codegen/interface-descriptors.h"
+ #include "src/codegen/macro-assembler-inl.h"
+ #include "src/codegen/macro-assembler.h"
+ #include "src/codegen/reloc-info-inl.h"
+ #include "src/common/globals.h"
++#include "src/common/message-template.h"
+ #include "src/compiler-dispatcher/optimizing-compile-dispatcher.h"
+ #include "src/compiler/code-assembler.h"
+ #include "src/compiler/pipeline.h"
+@@ -28,6 +30,7 @@
+ #include "src/objects/objects-inl.h"
+ #include "src/objects/shared-function-info.h"
+ #include "src/objects/smi.h"
++#include "src/regexp/regexp.h"
+ 
+ #if V8_ENABLE_WEBASSEMBLY
+ #include "src/wasm/wasm-builtin-list.h"
+@@ -217,6 +220,30 @@
+   return *code;
+ }
+ 
++// Match dispatch also enters internal stubs directly from String methods.
++constexpr bool IsDisabledRegExpBuiltin(Builtin builtin) {
++  switch (builtin) {
++    case Builtin::kRegExpPrototypeExec:
++    case Builtin::kRegExpPrototypeMatch:
++    case Builtin::kRegExpPrototypeMatchAll:
++    case Builtin::kRegExpPrototypeReplace:
++    case Builtin::kRegExpPrototypeSearch:
++    case Builtin::kRegExpPrototypeSplit:
++    case Builtin::kRegExpPrototypeTest:
++    case Builtin::kRegExpStringIteratorPrototypeNext:
++    case Builtin::kRegExpExecAtom:
++    case Builtin::kRegExpMatchFast:
++    case Builtin::kRegExpPrototypeExecSlow:
++    case Builtin::kRegExpPrototypeTestFast:
++    case Builtin::kRegExpReplace:
++    case Builtin::kRegExpSearchFast:
++    case Builtin::kRegExpSplit:
++      return !RegExp::kAllowExecution;
++    default:
++      return false;
++  }
++}
++
+ void CompileJSLinkageCodeStubBuiltin(Isolate* isolate, Builtin builtin,
+                                      CodeAssemblerGenerator generator,
+                                      CodeAssemblerInstaller installer, int argc,
+@@ -225,6 +252,13 @@
+   // TODO(nicohartmann): Remove this once `BuildWithTurboshaftAssemblerJS` has
+   // an actual use.
+   USE(&BuildWithTurboshaftAssemblerJS);
++  if (IsDisabledRegExpBuiltin(builtin)) {
++    generator = [](compiler::CodeAssemblerState* state) {
++      CodeStubAssembler assembler(state);
++      assembler.ThrowTypeError(assembler.GetJSContextParameter(),
++                               MessageTemplate::kUnsupported);
++    };
++  }
+   std::unique_ptr<TurbofanCompilationJob> job(
+       compiler::Pipeline::NewJSLinkageCodeStubBuiltinCompilationJob(
+           isolate, builtin, generator, installer,
+@@ -264,6 +298,17 @@
+   // TODO(nicohartmann): Remove this once `BuildWithTurboshaftAssemblerCS` has
+   // an actual use.
+   USE(&BuildWithTurboshaftAssemblerCS);
++  if (IsDisabledRegExpBuiltin(builtin)) {
++    CallInterfaceDescriptor descriptor(interface_descriptor);
++    CHECK(descriptor.HasContextParameter());
++    // Stub linkage places the implicit context after the explicit parameters.
++    generator = [context_index = descriptor.GetParameterCount()](
++                    compiler::CodeAssemblerState* state) {
++      CodeStubAssembler assembler(state);
++      assembler.ThrowTypeError(assembler.Parameter<Context>(context_index),
++                               MessageTemplate::kUnsupported);
++    };
++  }
+   std::unique_ptr<TurbofanCompilationJob> job(
+       compiler::Pipeline::NewCSLinkageCodeStubBuiltinCompilationJob(
+           isolate, builtin, generator, installer,
+diff --git a/src/regexp/experimental/experimental.cc b/src/regexp/experimental/experimental.cc
+--- a/src/regexp/experimental/experimental.cc
++++ b/src/regexp/experimental/experimental.cc
+@@ -206,6 +206,8 @@
+   DCHECK_NOT_NULL(isolate);
+   DCHECK_NOT_NULL(output_registers);
+   DCHECK(call_origin == RegExp::CallOrigin::kFromJs);
++  // RETRY transfers control to Runtime_RegExpExec, where throwing is allowed.
++  if constexpr (!RegExp::kAllowExecution) return RegExp::kInternalRegExpRetry;
+ 
+   DisallowGarbageCollection no_gc;
+   DisallowJavascriptExecution no_js(isolate);
+diff --git a/src/regexp/regexp-interpreter.cc b/src/regexp/regexp-interpreter.cc
+--- a/src/regexp/regexp-interpreter.cc
++++ b/src/regexp/regexp-interpreter.cc
+@@ -1184,6 +1184,8 @@
+   DCHECK_NOT_NULL(isolate);
+   DCHECK_NOT_NULL(output_registers);
+   DCHECK(call_origin == RegExp::CallOrigin::kFromJs);
++  // RETRY transfers control to Runtime_RegExpExec, where throwing is allowed.
++  if constexpr (!RegExp::kAllowExecution) return RegExp::kInternalRegExpRetry;
+ 
+   DisallowGarbageCollection no_gc;
+   DisallowJavascriptExecution no_js(isolate);
+diff --git a/src/regexp/regexp.h b/src/regexp/regexp.h
+--- a/src/regexp/regexp.h
++++ b/src/regexp/regexp.h
+@@ -73,6 +73,7 @@
+  public:
+   // Moonrun accepts Wasm and does not compile new RegExp patterns.
+   static constexpr bool kAllowCompilation = false;
++  static constexpr bool kAllowExecution = false;
+ 
+   // Whether the irregexp engine generates interpreter bytecode.
+   static bool CanGenerateBytecode();
+diff --git a/src/runtime/runtime-regexp.cc b/src/runtime/runtime-regexp.cc
+--- a/src/runtime/runtime-regexp.cc
++++ b/src/runtime/runtime-regexp.cc
+@@ -23,6 +23,11 @@
+ namespace internal {
+ 
+ namespace {
++
++Tagged<Object> ThrowUnsupported(Isolate* isolate) {
++  return isolate->Throw(
++      *isolate->factory()->NewTypeError(MessageTemplate::kUnsupported));
++}
+ 
+ // Fairly arbitrary, but intended to fit:
+ //
+@@ -954,6 +959,7 @@
+ 
+ RUNTIME_FUNCTION(Runtime_RegExpExec) {
+   HandleScope scope(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(4, args.length());
+   DirectHandle<JSRegExp> regexp = args.at<JSRegExp>(0);
+   DirectHandle<String> subject = args.at<String>(1);
+@@ -996,6 +1002,7 @@
+ 
+ RUNTIME_FUNCTION(Runtime_RegExpExperimentalOneshotExec) {
+   HandleScope scope(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(4, args.length());
+   DirectHandle<JSRegExp> regexp = args.at<JSRegExp>(0);
+   DirectHandle<String> subject = args.at<String>(1);
+@@ -1553,6 +1560,7 @@
+ // This is only called for StringReplaceGlobalRegExpWithFunction.
+ RUNTIME_FUNCTION(Runtime_RegExpExecMultiple) {
+   HandleScope handles(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(3, args.length());
+ 
+   DirectHandle<JSRegExp> regexp = args.at<JSRegExp>(0);
+@@ -1579,6 +1587,7 @@
+ 
+ RUNTIME_FUNCTION(Runtime_StringReplaceNonGlobalRegExpWithFunction) {
+   HandleScope scope(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(3, args.length());
+   DirectHandle<String> subject = args.at<String>(0);
+   DirectHandle<JSRegExp> regexp = args.at<JSRegExp>(1);
+@@ -1731,6 +1740,7 @@
+ // RegExp.prototype [ @@split ] ( string, limit )
+ RUNTIME_FUNCTION(Runtime_RegExpSplit) {
+   HandleScope scope(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(3, args.length());
+ 
+   DirectHandle<JSReceiver> recv = args.at<JSReceiver>(0);
+@@ -1907,6 +1917,7 @@
+ // RegExp.prototype [ @@replace ] ( string, replaceValue )
+ RUNTIME_FUNCTION(Runtime_RegExpReplaceRT) {
+   HandleScope scope(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(3, args.length());
+ 
+   DirectHandle<JSReceiver> recv = args.at<JSReceiver>(0);
+@@ -2276,6 +2287,7 @@
+ 
+ RUNTIME_FUNCTION(Runtime_RegExpMatchGlobalAtom) {
+   HandleScope scope(isolate);
++  if constexpr (!RegExp::kAllowExecution) return ThrowUnsupported(isolate);
+   DCHECK_EQ(3, args.length());
+ 
+   DirectHandle<JSRegExp> regexp_handle = args.at<JSRegExp>(0);
