@@ -1,0 +1,119 @@
+Subject: Omit Temporal from the Moonrun context
+
+Skip both lazy accessors and let the linker discard their C++ builtins.
+V8 serializes the addresses emitted into builtin adaptors. Resolve those
+addresses and the snapshot external references from the same metadata.
+
+diff --git a/src/builtins/builtins.cc b/src/builtins/builtins.cc
+--- a/src/builtins/builtins.cc
++++ b/src/builtins/builtins.cc
+@@ -3,6 +3,8 @@
+ // found in the LICENSE file.
+ 
+ #include "src/builtins/builtins.h"
++
++#include <string_view>
+ 
+ #include "src/api/api-inl.h"
+ #include "src/builtins/builtins-descriptors.h"
+@@ -69,8 +71,17 @@
+   } data;
+ };
+ 
+-#define DECL_CPP(Name, Argc) \
+-  {#Name, Builtins::CPP, {FUNCTION_ADDR(Builtin_##Name)}},
++// Keep the IDs and calling convention used by snapshots. Moonrun does not
++// install Temporal, so its C++ entries can share V8's existing thrower.
++constexpr bool IsTemporalEntry(std::string_view name) {
++  return name.starts_with("Temporal") ||
++         name == "DatePrototypeToTemporalInstant";
++}
++
++#define DECL_CPP(Name, Argc)                                             \
++  {#Name, Builtins::CPP,                                                 \
++   {FUNCTION_ADDR(IsTemporalEntry(#Name) ? Builtin_UnsupportedThrower    \
++                                         : Builtin_##Name)}},
+ #define DECL_TSJ(Name, Count, ...) {#Name, Builtins::TSJ, {Count, 0}},
+ #define DECL_TFJ(Name, Count, ...) {#Name, Builtins::TFJ, {Count, 0}},
+ #define DECL_TSC(Name, ...) {#Name, Builtins::TSC, {}},
+diff --git a/src/codegen/external-reference-table.cc b/src/codegen/external-reference-table.cc
+--- a/src/codegen/external-reference-table.cc
++++ b/src/codegen/external-reference-table.cc
+@@ -5,6 +5,7 @@
+ #include "src/codegen/external-reference-table.h"
+ 
+ #include "src/builtins/accessors.h"
++#include "src/builtins/builtins.h"
+ #include "src/codegen/external-reference.h"
+ #include "src/execution/isolate.h"
+ #include "src/ic/stub-cache.h"
+@@ -83,12 +84,6 @@
+ #undef ADD_ACCESSOR_CALLBACK_NAME
+ #undef ADD_STATS_COUNTER_NAME
+ 
+-// Forward declarations for C++ builtins.
+-#define FORWARD_DECLARE(Name, Argc) \
+-  Address Builtin_##Name(int argc, Address* args, Isolate* isolate);
+-BUILTIN_LIST_C(FORWARD_DECLARE)
+-#undef FORWARD_DECLARE
+-
+ void ExternalReferenceTable::InitIsolateIndependent(
+     MemorySpan<Address> shared_external_references) {
+   DCHECK_EQ(is_initialized_, kUninitialized);
+@@ -197,12 +192,14 @@
+   CHECK_EQ(kSpecialReferenceCount + kExternalReferenceCountIsolateIndependent,
+            *index);
+ 
+-  static const Address c_builtins[] = {
+-#define DEF_ENTRY(Name, ...) FUNCTION_ADDR(&Builtin_##Name),
++  // Use the same C++ entry for snapshot references and builtin dispatch.
++  static constexpr Builtin c_builtins[] = {
++#define DEF_ENTRY(Name, ...) Builtin::k##Name,
+       BUILTIN_LIST_C(DEF_ENTRY)
+ #undef DEF_ENTRY
+   };
+-  for (Address addr : c_builtins) {
++  for (Builtin builtin : c_builtins) {
++    Address addr = Builtins::CppEntryOf(builtin);
+     AddIsolateIndependent(ExternalReference::Create(addr).address(), index,
+                           shared_external_references);
+   }
+diff --git a/src/init/bootstrapper.cc b/src/init/bootstrapper.cc
+--- a/src/init/bootstrapper.cc
++++ b/src/init/bootstrapper.cc
+@@ -6046,7 +6046,10 @@
+ }
+ 
+ void Genesis::InitializeGlobal_harmony_temporal() {
++  // Both lazy accessors would install functions backed by disabled entries.
++  constexpr bool kInstallTemporal = false;
++  if constexpr (!kInstallTemporal) return;
+   if (!v8_flags.harmony_temporal) return;
+ 
+   // The Temporal object is set up lazily upon first access.
+   {
+diff --git a/src/builtins/setup-builtins-internal.cc b/src/builtins/setup-builtins-internal.cc
+--- a/src/builtins/setup-builtins-internal.cc
++++ b/src/builtins/setup-builtins-internal.cc
+@@ -35,12 +35,6 @@
+ 
+ namespace v8 {
+ namespace internal {
+-
+-// Forward declarations for C++ builtins.
+-#define FORWARD_DECLARE(Name, Argc) \
+-  Address Builtin_##Name(int argc, Address* args, Isolate* isolate);
+-BUILTIN_LIST_C(FORWARD_DECLARE)
+-#undef FORWARD_DECLARE
+ 
+ namespace {
+ 
+@@ -404,7 +398,7 @@
+ 
+ #define BUILD_CPP_WITHOUT_JOB(Name, Argc)                    \
+   code = BuildAdaptor(isolate, Builtin::k##Name,             \
+-                      FUNCTION_ADDR(Builtin_##Name), #Name); \
++                      Builtins::CppEntryOf(Builtin::k##Name), #Name); \
+   generated_builtins[Builtins::ToInt(Builtin::k##Name)] =    \
+       handle(code, isolate);                                 \
+   builtins_built_without_job_count++;

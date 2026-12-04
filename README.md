@@ -21,7 +21,7 @@ Run `./build.sh` from a Git checkout with Rust and Python 3 installed. On macOS,
 
 The [GN arguments](profiles/moonrun/args.gn) select V8 features and retain the upstream release optimization levels. Each patch targets one upstream checkout. The [patch series](patches/series) lists them in build order.
 
-The rusty_v8 adapter links ICU Common for its locale functions. The V8 profile uses the upstream Wasm compiler. JavaScript source compilation and RegExp compilation report exceptions. The profile skips JS TurboFan optimization and uses the general JSON stringifier.
+The rusty_v8 adapter links ICU Common for its locale functions. The V8 profile uses the upstream Wasm compiler. JavaScript source compilation and RegExp compilation report exceptions. The profile skips JS TurboFan optimization and uses the general JSON stringifier. The context omits `Temporal` and `Date.prototype.toTemporalInstant`, including when `--harmony-temporal` is set.
 
 Each native runner builds its archive, links a pinned Moonrun against it, and runs the default Moonrun tests and the upstream async suite before uploading the archive.
 
