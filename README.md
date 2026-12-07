@@ -19,6 +19,8 @@ The upstream Rust crate links the selected archive into Moonrun. Moon CI already
 
 Run `./build.sh` from a Git checkout with Rust and Python 3 installed. On macOS, install the Xcode command line tools and LLVM 20 (`brew install llvm@20`). On arm64 Ubuntu, install `clang-20 llvm-20 lld-20 libclang-rt-20-dev`. On x86_64 Linux and Windows, the script fetches the pinned Chromium Clang. Windows also requires Git Bash, Visual Studio 2022 with the C++ workload, and the Windows SDK. Set `NINJA_JOBS` to adjust parallelism. The script writes the compressed archive, license notices and SHA-256 manifest to `dist/<target>/`.
 
+The Linux arm64 build uses Chromium's pinned Debian sysroot to select its glibc headers and libraries. CI links the resulting archive into Moonrun and runs the tests on Ubuntu 22.04 arm64.
+
 The [GN arguments](profiles/moonrun/args.gn) select V8 features and retain the upstream release optimization levels. Each patch targets one upstream checkout. The [patch series](patches/series) lists them in build order.
 
 The rusty_v8 adapter links ICU Common for its locale functions. The V8 profile uses the upstream Wasm compiler. JavaScript source compilation, RegExp compilation and matching, and JavaScript `String.prototype.split` report exceptions. MoonBit string splitting and Regex remain available on Wasm. The profile skips JS TurboFan optimization and uses the general JSON stringifier. The context omits `Temporal` and `Date.prototype.toTemporalInstant`, including when `--harmony-temporal` is set.
