@@ -1,0 +1,1306 @@
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -238,9 +238,9 @@
+ 
+ [[package]]
+ name = "bindgen"
+-version = "0.71.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5f58bf3d7db68cfbac37cfc485a8d711e87e064c3d0fe0435b92f7a407f9d6b3"
++version = "0.72.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "993776b509cfb49c750f11b8f07a46fa23e0a1386ffc01fb1e7d343efc387895"
+ dependencies = [
+  "bitflags 2.13.1",
+  "cexpr",
+@@ -329,6 +329,16 @@
+ checksum = "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
+ 
+ [[package]]
++name = "calendrical_calculations"
++version = "0.2.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5abbd6eeda6885048d357edc66748eea6e0268e3dd11f326fff5bd248d779c26"
++dependencies = [
++ "core_maths",
++ "displaydoc",
++]
++
++[[package]]
+ name = "cc"
+ version = "1.2.57"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -606,6 +616,15 @@
+ version = "0.8.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "06ea2b9bc92be3c2baa9334a323ebca2d6f074ff852cd1d7b11064035cd3868f"
++
++[[package]]
++name = "core_maths"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30"
++dependencies = [
++ "libm",
++]
+ 
+ [[package]]
+ name = "cpp_demangle"
+@@ -965,6 +984,38 @@
+ ]
+ 
+ [[package]]
++name = "diplomat"
++version = "0.16.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f8b37a6cea72eb6df5143d3e091d4c34cb0cf4046dd1ddcc082988886fe1f809"
++dependencies = [
++ "diplomat_core",
++ "proc-macro2",
++ "quote",
++ "syn 3.0.3",
++]
++
++[[package]]
++name = "diplomat-runtime"
++version = "0.16.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d9d981121ba76150987fda68185b37853c0b928a55dfdc28897348cd068440be"
++
++[[package]]
++name = "diplomat_core"
++version = "0.16.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "73b18e806f9ecb92df828d080efe47984ae1193958295d4a84fb8b32c9a1aa1b"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "serde",
++ "smallvec",
++ "strck",
++ "syn 3.0.3",
++]
++
++[[package]]
+ name = "displaydoc"
+ version = "0.2.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1581,10 +1632,32 @@
+ ]
+ 
+ [[package]]
++name = "icu_calendar"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a68ffb801cc7acb8dcae62da7c692c47934698d2dd4f479ddee1eb442763dea1"
++dependencies = [
++ "calendrical_calculations",
++ "displaydoc",
++ "icu_calendar_data",
++ "icu_locale_core",
++ "icu_locale_fallback",
++ "icu_provider",
++ "tinystr",
++ "zerovec",
++]
++
++[[package]]
++name = "icu_calendar_data"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "514da54e79efa36b5976232d5b3d1d8ee1b47b19ab658f1b1ebe39221696c2d8"
++
++[[package]]
+ name = "icu_collections"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fa68d21081c4a05d5a901a1c62add574c77048b6a1c67be3b50ce0b60d4ca513"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fe090a42a0d3140fed8c63263ed1fecc02422cb2f4bfe55cd8de2de1b8e105dd"
+ dependencies = [
+  "displaydoc",
+  "potential_utf",
+@@ -1596,9 +1669,9 @@
+ 
+ [[package]]
+ name = "icu_locale_core"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d56e28588da92eee5c3201a6eff33fabdd49b62269c8938d4ff050ce4d900deb"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0"
+ dependencies = [
+  "displaydoc",
+  "litemap",
+@@ -1610,9 +1683,9 @@
+ 
+ [[package]]
+ name = "icu_locale_fallback"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "251af8e57c9400e3eb58242fe5b8b1152b2a64fdf4cf632f923c38ccee6f2fa9"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "406e9ae5b95d8aa37db6293405931b766a6172d1848daee22d70eb44aa78a43c"
+ dependencies = [
+  "icu_locale_core",
+  "icu_locale_fallback_data",
+@@ -1624,15 +1697,15 @@
+ 
+ [[package]]
+ name = "icu_locale_fallback_data"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "decf2a22ec8fa68f1a0c1129a3f8583f8f8bc24e8b9ccbe98ead99f62a4dc3a8"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3632ebbd0c5c3637ba1a40bdf8288f2cb9d2268e73441a69d5fc73d7cfbaa87c"
+ 
+ [[package]]
+ name = "icu_normalizer"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "12f9cf5f235641ed274641dd81c3f28d870e276763d0797aeeab72317b1c646f"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599"
+ dependencies = [
+  "icu_collections",
+  "icu_normalizer_data",
+@@ -1644,15 +1717,15 @@
+ 
+ [[package]]
+ name = "icu_normalizer_data"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1563da1ed3e0b3bf3d74c9b85917ac9c56464d2f57242270c09c9e752f8021a0"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "20f0088bfb7441f7a37fa0c9e20cb1e9cba1cac6b9ce8cd2a6dc44294f8e8cbc"
+ 
+ [[package]]
+ name = "icu_properties"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7e7ca276ad3145661a65914e6daf131ca5120cd3dcee8f8f3214b8875184a148"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ea83d991c56158f7cf898bf86436c1dfe7c07ee82fe88951f2695c9f37a379f"
+ dependencies = [
+  "displaydoc",
+  "icu_collections",
+@@ -1665,15 +1738,15 @@
+ 
+ [[package]]
+ name = "icu_properties_data"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e590f038c1464a96894fd6d10127e90a8be4509f56ff7ecef851b15cee0b7caa"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf"
+ 
+ [[package]]
+ name = "icu_provider"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "92a7ed671a6aad807a8651a2e1782a6598fda9ce5185dd8158549e95a91c6428"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514"
+ dependencies = [
+  "displaydoc",
+  "icu_locale_core",
+@@ -1688,9 +1761,9 @@
+ 
+ [[package]]
+ name = "icu_segmenter"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "82d07aafccd67af15d02512a6adf5896fbc5ed00f2e99b471d2efa14016db3db"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "61b195dc605f81aa181bec9b3bd14e26cc71b903e4644f6af578ca9772c7a710"
+ dependencies = [
+  "icu_collections",
+  "icu_locale_fallback",
+@@ -1699,14 +1772,15 @@
+  "potential_utf",
+  "smallvec",
+  "utf8_iter",
++ "zerotrie",
+  "zerovec",
+ ]
+ 
+ [[package]]
+ name = "icu_segmenter_data"
+-version = "2.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ae293c039020f9ec10710af98d29ce6aa2051486638b49c9a6409f3b4a9e98ad"
++version = "2.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "913a7d294ad056474749152107309fdee3ec17d2482d1ab70fdc61a81c64b9a3"
+ 
+ [[package]]
+ name = "idna"
+@@ -1838,6 +1912,12 @@
+ version = "1.0.11"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "49f1f14873335454500d59611f1cf4a4b0f786f9ac11f4312a78e4cf2566695b"
++
++[[package]]
++name = "ixdtf"
++version = "0.6.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4754a1731458af0443709c9667302793d3f63cc90ec4ba4c8259f2b9515478e5"
+ 
+ [[package]]
+ name = "jni"
+@@ -2774,9 +2854,9 @@
+ 
+ [[package]]
+ name = "proc-macro2"
+-version = "1.0.101"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "89ae43fd86e4158d6db51ad8e2b80f313af9cc74f5c0e03ccb87de09998732de"
++version = "1.0.107"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+ dependencies = [
+  "unicode-ident",
+ ]
+@@ -3065,6 +3145,16 @@
+ ]
+ 
+ [[package]]
++name = "resb"
++version = "0.1.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "22d392791f3c6802a1905a509e9d1a6039cbbcb5e9e00e5a6d3661f7c874f390"
++dependencies = [
++ "potential_utf",
++ "serde_core",
++]
++
++[[package]]
+ name = "ring"
+ version = "0.17.14"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3567,6 +3657,15 @@
+ ]
+ 
+ [[package]]
++name = "strck"
++version = "1.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "42316e70da376f3d113a68d138a60d8a9883c604fe97942721ec2068dab13a9f"
++dependencies = [
++ "unicode-ident",
++]
++
++[[package]]
+ name = "strsim"
+ version = "0.11.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3618,6 +3717,17 @@
+  "proc-macro2",
+  "quote",
+  "syn 2.0.106",
++]
++
++[[package]]
++name = "synstructure"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.3",
+ ]
+ 
+ [[package]]
+@@ -3700,6 +3810,40 @@
+  "fastrand",
+  "rustix 0.38.34",
+  "windows-sys 0.52.0",
++]
++
++[[package]]
++name = "temporal_capi"
++version = "0.2.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f48eb9ca4ca22caaa48d1e7a534ad3fd598a23d1a71945e8ad5ac0be501fa5f2"
++dependencies = [
++ "diplomat",
++ "diplomat-runtime",
++ "icu_calendar",
++ "icu_locale_core",
++ "num-traits",
++ "temporal_rs",
++ "timezone_provider",
++ "writeable",
++ "zoneinfo64",
++]
++
++[[package]]
++name = "temporal_rs"
++version = "0.2.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1a978fef907a27736827d336c0bfaab14fb8a7509dd6dc2b43c44e51d59aca5b"
++dependencies = [
++ "calendrical_calculations",
++ "core_maths",
++ "icu_calendar",
++ "icu_locale_core",
++ "ixdtf",
++ "num-traits",
++ "timezone_provider",
++ "tinystr",
++ "writeable",
+ ]
+ 
+ [[package]]
+@@ -3812,10 +3956,22 @@
+ ]
+ 
+ [[package]]
++name = "timezone_provider"
++version = "0.2.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "89ec4f4eebb4817fde02a411aedc7ac5f66c89c68c49e5d4b17a8139f077af52"
++dependencies = [
++ "tinystr",
++ "zerotrie",
++ "zerovec",
++ "zoneinfo64",
++]
++
++[[package]]
+ name = "tinystr"
+-version = "0.8.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b1e27c91459209c2986af3dcf603a5a74a4368754ce37414f59acc971167f643"
++version = "0.8.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a"
+ dependencies = [
+  "displaydoc",
+  "serde_core",
+@@ -4151,9 +4307,9 @@
+ 
+ [[package]]
+ name = "v8"
+-version = "137.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "33995a1fee055ff743281cde33a41f0d618ee0bdbe8bdf6859e11864499c2595"
++version = "152.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a10fe1a92da5c32c7c7f838ce36c0ccfcfd5edf0865b58bdde820aa64cea9888"
+ dependencies = [
+  "bindgen",
+  "bitflags 2.13.1",
+@@ -4162,6 +4318,7 @@
+  "home",
+  "miniz_oxide 0.8.9",
+  "paste",
++ "temporal_capi",
+  "which",
+ ]
+ 
+@@ -4978,9 +5135,9 @@
+ 
+ [[package]]
+ name = "yoke"
+-version = "0.8.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "709fe23a0424b6a435d82152b1bd3fdfb0833487d5fa90d05d42762a9891fef5"
++version = "0.8.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3"
+ dependencies = [
+  "stable_deref_trait",
+  "yoke-derive",
+@@ -4989,56 +5146,56 @@
+ 
+ [[package]]
+ name = "yoke-derive"
+-version = "0.8.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "de844c262c8848816172cef550288e7dc6c7b7814b4ee56b3e1553f275f1858e"
++version = "0.8.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.3",
++ "synstructure 0.14.0",
++]
++
++[[package]]
++name = "zerocopy"
++version = "0.6.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "854e949ac82d619ee9a14c66a1b674ac730422372ccb759ce0c39cabcf2bf8e6"
++dependencies = [
++ "byteorder",
++ "zerocopy-derive",
++]
++
++[[package]]
++name = "zerocopy-derive"
++version = "0.6.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "125139de3f6b9d625c39e2efdd73d41bdac468ccd556556440e322be0e1bbd91"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+  "syn 2.0.106",
+- "synstructure",
+-]
+-
+-[[package]]
+-name = "zerocopy"
+-version = "0.6.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "854e949ac82d619ee9a14c66a1b674ac730422372ccb759ce0c39cabcf2bf8e6"
+-dependencies = [
+- "byteorder",
+- "zerocopy-derive",
+-]
+-
+-[[package]]
+-name = "zerocopy-derive"
+-version = "0.6.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "125139de3f6b9d625c39e2efdd73d41bdac468ccd556556440e322be0e1bbd91"
++]
++
++[[package]]
++name = "zerofrom"
++version = "0.1.8"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272"
++dependencies = [
++ "zerofrom-derive",
++]
++
++[[package]]
++name = "zerofrom-derive"
++version = "0.1.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "11532158c46691caf0f2593ea8358fed6bbf68a0315e80aae9bd41fbade684a1"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+  "syn 2.0.106",
+-]
+-
+-[[package]]
+-name = "zerofrom"
+-version = "0.1.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272"
+-dependencies = [
+- "zerofrom-derive",
+-]
+-
+-[[package]]
+-name = "zerofrom-derive"
+-version = "0.1.7"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "11532158c46691caf0f2593ea8358fed6bbf68a0315e80aae9bd41fbade684a1"
+-dependencies = [
+- "proc-macro2",
+- "quote",
+- "syn 2.0.106",
+- "synstructure",
++ "synstructure 0.13.2",
+ ]
+ 
+ [[package]]
+@@ -5061,9 +5218,9 @@
+ 
+ [[package]]
+ name = "zerovec"
+-version = "0.11.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bb0464e17806c1d976d5cba29399c7f08e516e279e2ba493f63123b5fca67dd8"
++version = "0.11.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40"
+ dependencies = [
+  "serde",
+  "yoke",
+@@ -5073,9 +5230,9 @@
+ 
+ [[package]]
+ name = "zerovec-derive"
+-version = "0.11.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9f212a141d820099d57ffafb9569be9617a6f27d3dc881fbee8fb56642f917a9"
++version = "0.11.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+@@ -5093,3 +5250,16 @@
+  "crossbeam-utils",
+  "flate2",
+ ]
++
++[[package]]
++name = "zoneinfo64"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ed6eb2607e906160c457fd573e9297e65029669906b9ac8fb1b5cd5e055f0705"
++dependencies = [
++ "calendrical_calculations",
++ "icu_locale_core",
++ "potential_utf",
++ "resb",
++ "serde",
++]
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -130,7 +130,7 @@
+ time = { version = "0.3.47", features = ["formatting"] }
+ vergen = { version = "8.0.0", features = ["build", "git", "gitcl"] }
+ # Both V8 distributions must publish matching archives before this version advances.
+-v8 = "=137.3.0"
++v8 = "=152.2.0"
+ wasmtime = { version = "48.0.7", default-features = false, features = [
+     "anyhow",
+     "runtime",
+--- a/crates/moonrun/src/v8/builder.rs
++++ b/crates/moonrun/src/v8/builder.rs
+@@ -18,24 +18,24 @@
+ 
+ //! Small construction helpers shared by V8 adapters.
+ 
+-use v8::{FunctionCallback, FunctionCallbackArguments, HandleScope, Local, Object, Value};
++use v8::{FunctionCallback, FunctionCallbackArguments, PinScope, Local, Object, Value};
+ 
+ pub(crate) trait ScopeExt<'s> {
+     fn string(&mut self, value: &str) -> Local<'s, v8::String>;
+ }
+ 
+-impl<'s> ScopeExt<'s> for HandleScope<'s> {
++impl<'s> ScopeExt<'s> for PinScope<'s, '_> {
+     fn string(&mut self, value: &str) -> Local<'s, v8::String> {
+         v8::String::new(self, value).unwrap()
+     }
+ }
+ 
+ pub(crate) trait ArgsExt {
+-    fn string_lossy(&self, scope: &mut HandleScope, index: i32) -> String;
++    fn string_lossy(&self, scope: &mut PinScope, index: i32) -> String;
+ }
+ 
+ impl<'s> ArgsExt for FunctionCallbackArguments<'s> {
+-    fn string_lossy(&self, scope: &mut HandleScope, index: i32) -> String {
++    fn string_lossy(&self, scope: &mut PinScope, index: i32) -> String {
+         self.get(index)
+             .to_string(scope)
+             .unwrap()
+@@ -44,25 +44,25 @@
+ }
+ 
+ pub(crate) trait ObjectExt<'s> {
+-    fn set_value(&self, scope: &mut HandleScope<'s>, name: &str, value: Local<'s, Value>);
++    fn set_value(&self, scope: &mut PinScope<'s, '_>, name: &str, value: Local<'s, Value>);
+     fn set_func(
+         &self,
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         name: &str,
+         callback: impl v8::MapFnTo<FunctionCallback>,
+     );
+-    fn child(&self, scope: &mut HandleScope<'s>, name: &str) -> Local<'s, Object>;
++    fn child(&self, scope: &mut PinScope<'s, '_>, name: &str) -> Local<'s, Object>;
+ }
+ 
+ impl<'s> ObjectExt<'s> for Local<'s, Object> {
+-    fn set_value(&self, scope: &mut HandleScope<'s>, name: &str, value: Local<'s, Value>) {
++    fn set_value(&self, scope: &mut PinScope<'s, '_>, name: &str, value: Local<'s, Value>) {
+         let key = scope.string(name);
+         self.set(scope, key.into(), value);
+     }
+ 
+     fn set_func(
+         &self,
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         name: &str,
+         callback: impl v8::MapFnTo<FunctionCallback>,
+     ) {
+@@ -72,7 +72,7 @@
+         self.set_value(scope, name, func.into());
+     }
+ 
+-    fn child(&self, scope: &mut HandleScope<'s>, name: &str) -> Local<'s, Object> {
++    fn child(&self, scope: &mut PinScope<'s, '_>, name: &str) -> Local<'s, Object> {
+         let child = v8::Object::new(scope);
+         self.set_value(scope, name, child.into());
+         child
+--- a/crates/moonrun/src/v8/context.rs
++++ b/crates/moonrun/src/v8/context.rs
+@@ -42,7 +42,7 @@
+ /// A callback can allocate V8 values while executing Rust. External termination
+ /// must wait until those conversions and any Guest Memory borrows have ended.
+ pub(super) fn enter_host_call(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+ ) -> Result<Option<crate::run_termination::InterruptSuspension>, ()> {
+     let Some(request) = scope.get_slot::<TerminationRequest>().cloned() else {
+         return Ok(None);
+@@ -61,10 +61,10 @@
+ /// Complete one synchronous V8 callback. The operation returns ordinary Rust
+ /// results; only this adapter translates an operation error into a JS exception.
+ pub(crate) fn value_import<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     mut ret: v8::ReturnValue,
+     operation: impl FnOnce(
+-        &mut v8::HandleScope<'s>,
++        &mut v8::PinScope<'s, '_>,
+     ) -> Result<v8::Local<'s, v8::Value>, ValueImportError>,
+ ) {
+     let Ok(_termination) = enter_host_call(scope) else {
+@@ -89,7 +89,7 @@
+ }
+ 
+ pub(crate) fn wasm_constructor<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     name: &str,
+ ) -> anyhow::Result<v8::Local<'s, v8::Function>> {
+     use super::builder::ScopeExt;
+@@ -131,7 +131,7 @@
+ 
+     pub(crate) fn bind(
+         &self,
+-        scope: &mut v8::HandleScope,
++        scope: &mut v8::PinScope,
+         memory: v8::Local<v8::WasmMemoryObject>,
+     ) -> Result<(), V8ImportError> {
+         self.memory
+@@ -143,7 +143,7 @@
+     /// proceed when no binding is available. No V8 call may occur in `f`.
+     pub(crate) fn with_memory_access<T>(
+         &self,
+-        scope: &mut v8::HandleScope,
++        scope: &mut v8::PinScope,
+         f: impl FnOnce(Result<&mut [u8], V8ImportError>) -> T,
+     ) -> T {
+         let memory_object = match self.memory_object(scope) {
+@@ -163,7 +163,7 @@
+ 
+     fn memory_object<'s>(
+         &self,
+-        scope: &mut v8::HandleScope<'s>,
++        scope: &mut v8::PinScope<'s, '_>,
+     ) -> Result<v8::Local<'s, v8::WasmMemoryObject>, V8ImportError> {
+         self.memory
+             .get()
+@@ -230,7 +230,7 @@
+ 
+ pub(crate) fn register_func<'s, T>(
+     obj: v8::Local<'s, v8::Object>,
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     name: &str,
+     callback: impl v8::MapFnTo<v8::FunctionCallback>,
+     context: *const T,
+@@ -251,7 +251,7 @@
+     fn wasm_u64_decoder_preserves_all_i64_bit_patterns() {
+         crate::v8::initialize(&crate::engine::EngineConfig::default()).unwrap();
+         let isolate = &mut v8::Isolate::new(Default::default());
+-        let scope = &mut v8::HandleScope::new(isolate);
++        v8::scope!(let scope, isolate);
+         let context = v8::Context::new(scope, Default::default());
+         let scope = &mut v8::ContextScope::new(scope, context);
+ 
+--- a/crates/moonrun/src/v8/exception.rs
++++ b/crates/moonrun/src/v8/exception.rs
+@@ -23,7 +23,7 @@
+ use super::context::{callback_context, wasm_constructor};
+ use anyhow::Context;
+ use std::any::Any;
+-use v8::{FunctionCallbackArguments, HandleScope, Local};
++use v8::{FunctionCallbackArguments, PinScope, Local};
+ 
+ struct ExceptionImports {
+     constructor: v8::Global<v8::Function>,
+@@ -31,7 +31,7 @@
+ }
+ 
+ fn throw<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     _ret: v8::ReturnValue,
+ ) {
+@@ -56,7 +56,7 @@
+ }
+ 
+ pub(super) fn install<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     imports: Local<'s, v8::Object>,
+     retained: &mut Vec<Box<dyn Any>>,
+ ) -> anyhow::Result<()> {
+--- a/crates/moonrun/src/v8/ffi_bytes.rs
++++ b/crates/moonrun/src/v8/ffi_bytes.rs
+@@ -24,10 +24,10 @@
+ use ValueImportError::{Range, Type, V8};
+ use anyhow::Context;
+ use std::cell::Cell;
+-use v8::{FunctionCallbackArguments, HandleScope, Local, Value};
++use v8::{FunctionCallbackArguments, PinScope, Local, Value};
+ 
+ pub(crate) fn new_bytes<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     bytes: Vec<u8>,
+ ) -> Result<Local<'s, Value>, ValueImportError> {
+     let length = bytes.len();
+@@ -55,7 +55,7 @@
+ 
+ impl ByteView {
+     fn new(
+-        scope: &mut HandleScope,
++        scope: &mut PinScope,
+         array: Local<v8::Uint8Array>,
+     ) -> Result<Self, ValueImportError> {
+         let buffer = array.buffer(scope).ok_or(V8)?;
+@@ -98,7 +98,7 @@
+ }
+ 
+ fn bytes_from_memory<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -117,7 +117,7 @@
+ }
+ 
+ fn bytes_new<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -135,7 +135,7 @@
+ }
+ 
+ fn bytes_get<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -146,7 +146,7 @@
+ }
+ 
+ fn bytes_set<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -159,7 +159,7 @@
+ }
+ 
+ fn bytes_copy<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -198,7 +198,7 @@
+ }
+ 
+ fn bytes_fill<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -218,7 +218,7 @@
+ }
+ 
+ fn bytes_length<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -229,7 +229,7 @@
+ }
+ 
+ fn bytes_equals<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -251,7 +251,7 @@
+ }
+ 
+ fn bytes_as_string<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     args: FunctionCallbackArguments<'s>,
+     ret: v8::ReturnValue,
+ ) {
+@@ -276,7 +276,7 @@
+ }
+ 
+ pub(super) fn install<'s>(
+-    scope: &mut HandleScope<'s>,
++    scope: &mut PinScope<'s, '_>,
+     bytes: Local<'s, v8::Object>,
+ ) -> anyhow::Result<()> {
+     let memory_constructor = wasm_constructor(scope, "Memory")?;
+@@ -311,7 +311,7 @@
+     fn byte_copy_respects_view_offsets_and_empty_buffers() {
+         crate::v8::initialize(&crate::EngineConfig::default()).unwrap();
+         let isolate = &mut v8::Isolate::new(Default::default());
+-        let scope = &mut HandleScope::new(isolate);
++        v8::scope!(let scope, isolate);
+         let context = v8::Context::new(scope, Default::default());
+         let scope = &mut v8::ContextScope::new(scope, context);
+         let copy = v8::Function::new(scope, bytes_copy).unwrap();
+--- a/crates/moonrun/src/v8/host_imports.rs
++++ b/crates/moonrun/src/v8/host_imports.rs
+@@ -45,7 +45,7 @@
+ }
+ 
+ fn print_char(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     args: v8::FunctionCallbackArguments,
+     mut ret: v8::ReturnValue,
+ ) {
+@@ -71,7 +71,7 @@
+ }
+ 
+ fn console_log(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     args: v8::FunctionCallbackArguments,
+     mut _ret: v8::ReturnValue,
+ ) {
+@@ -90,7 +90,7 @@
+ /// after instantiation. Callers do not need to know which imports are Rust
+ /// callbacks or V8-native values.
+ pub(super) fn install<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     wasm_file_name: &str,
+     args: &[String],
+     runtime: crate::runtime::Runtime,
+--- a/crates/moonrun/src/v8/memory_sanitizer.rs
++++ b/crates/moonrun/src/v8/memory_sanitizer.rs
+@@ -61,7 +61,7 @@
+ 
+ pub(super) fn init_env<'s>(
+     obj: v8::Local<'s, v8::Object>,
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     memory_sanitizer: &MemorySanitizer,
+     dtors: &mut Vec<Box<dyn Any>>,
+ ) {
+@@ -89,7 +89,7 @@
+ 
+ fn register_func<'s>(
+     obj: v8::Local<'s, v8::Object>,
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     name: &str,
+     callback: impl v8::MapFnTo<v8::FunctionCallback>,
+     context_ptr: *const V8MemorySanitizerContext,
+@@ -103,7 +103,7 @@
+ }
+ 
+ fn register_object_alloc(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     args: v8::FunctionCallbackArguments,
+     mut ret: v8::ReturnValue,
+ ) {
+@@ -125,7 +125,7 @@
+ }
+ 
+ fn register_object_free(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     args: v8::FunctionCallbackArguments,
+     mut ret: v8::ReturnValue,
+ ) {
+@@ -142,7 +142,7 @@
+ }
+ 
+ fn object_is_valid(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     args: v8::FunctionCallbackArguments,
+     mut ret: v8::ReturnValue,
+ ) {
+@@ -165,7 +165,7 @@
+     unsafe { &*(ptr as *const V8MemorySanitizerContext) }
+ }
+ 
+-fn capture_stack(scope: &mut v8::HandleScope) -> SanitizerStack {
++fn capture_stack(scope: &mut v8::PinScope) -> SanitizerStack {
+     let Some(stack) = v8::StackTrace::current_stack_trace(scope, 32) else {
+         return SanitizerStack::default();
+     };
+@@ -179,7 +179,7 @@
+ }
+ 
+ fn stack_frame(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     frame: v8::Local<v8::StackFrame>,
+ ) -> SanitizerStackFrame {
+     let raw_function = frame
+@@ -191,7 +191,7 @@
+ }
+ 
+ fn read_u32_arg(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     args: &v8::FunctionCallbackArguments,
+     index: i32,
+ ) -> Result<u32, AdapterError> {
+@@ -200,7 +200,7 @@
+         .ok_or(AdapterError::BadArgument)
+ }
+ 
+-fn throw_import_error(scope: &mut v8::HandleScope, import_name: &str, error: AdapterError) {
++fn throw_import_error(scope: &mut v8::PinScope, import_name: &str, error: AdapterError) {
+     let message = format!("{MEMORY_SANITIZER_MODULE}.{import_name} failed: {error}");
+     let message = v8::String::new(scope, &message).unwrap_or_else(|| v8::String::empty(scope));
+     let exception = v8::Exception::error(scope, message);
+--- a/crates/moonrun/src/v8/mod.rs
++++ b/crates/moonrun/src/v8/mod.rs
+@@ -56,7 +56,7 @@
+ }
+ 
+ fn classify_exception<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     exception: v8::Local<'s, v8::Value>,
+     classifier: ExceptionClassifier<'s, '_>,
+ ) -> anyhow::Result<BackendCallOutcome> {
+@@ -80,7 +80,7 @@
+ }
+ 
+ fn format_exception(
+-    scope: &mut v8::HandleScope,
++    scope: &mut v8::PinScope,
+     exception: v8::Local<v8::Value>,
+     classifier: ExceptionClassifier<'_, '_>,
+ ) -> anyhow::Result<String> {
+@@ -153,12 +153,12 @@
+ }
+ 
+ fn invoke<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     termination_request: &TerminationRequest,
+     classifier: ExceptionClassifier<'s, '_>,
+-    call: impl FnOnce(&mut v8::HandleScope<'s>) -> Option<v8::Local<'s, v8::Value>>,
++    call: impl FnOnce(&mut v8::PinScope<'s, '_>) -> Option<v8::Local<'s, v8::Value>>,
+ ) -> anyhow::Result<CallOutcome<'s>> {
+-    let scope = &mut v8::TryCatch::new(scope);
++    v8::tc_scope!(let scope, scope);
+     let handle = scope.thread_safe_handle();
+     let interrupt = termination_request.bind_interrupt(move || {
+         handle.terminate_execution();
+@@ -186,7 +186,7 @@
+ }
+ 
+ fn call_export<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     function: v8::Local<'s, v8::Function>,
+     arguments: &[v8::Local<'s, v8::Value>],
+     termination_request: &TerminationRequest,
+@@ -203,7 +203,7 @@
+ }
+ 
+ fn exported_function<'s>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     exports: v8::Local<'s, v8::Object>,
+     name: &str,
+ ) -> anyhow::Result<Option<v8::Local<'s, v8::Function>>> {
+@@ -307,10 +307,10 @@
+     initialize(config)?;
+ 
+     let isolate = &mut v8::Isolate::new(Default::default());
+-    let scope = &mut v8::HandleScope::new(isolate);
++    v8::scope!(let scope, isolate);
+     let context = v8::Context::new(scope, Default::default());
+     let scope = &mut v8::ContextScope::new(scope, context);
+-    let scope = &mut v8::TryCatch::new(scope);
++    v8::tc_scope!(let scope, scope);
+ 
+     // rusty_v8 does not expose V8's compile-time-import options through
+     // WasmModuleObject::compile. Invoke the JavaScript constructor through the
+@@ -382,7 +382,7 @@
+     if termination.is_connected() {
+         isolate.set_slot(termination.clone());
+     }
+-    let scope = &mut v8::HandleScope::new(isolate);
++    v8::scope!(let scope, isolate);
+     let context = v8::Context::new(scope, Default::default());
+     let scope = &mut v8::ContextScope::new(scope, context);
+ 
+--- a/crates/moonrun/src/v8/values.rs
++++ b/crates/moonrun/src/v8/values.rs
+@@ -33,7 +33,7 @@
+ use std::cell::{Cell, RefCell};
+ #[cfg(test)]
+ use v8::FunctionCallbackArguments;
+-use v8::{HandleScope, Local, Value};
++use v8::{PinScope, Local, Value};
+ // The type object retains an allocation template. Each instance retains that
+ // type as its unforgeable brand, so an abandoned callback does not invalidate
+ // an instance still reachable from Wasm. Payload and position are direct fields.
+@@ -46,7 +46,7 @@
+ struct HandleType<'s>(Local<'s, v8::Object>);
+ 
+ impl<'s> HandleType<'s> {
+-    fn new(scope: &mut HandleScope<'s>) -> anyhow::Result<Self> {
++    fn new(scope: &mut PinScope<'s, '_>) -> anyhow::Result<Self> {
+         let instance = v8::ObjectTemplate::new(scope);
+         instance.set_internal_field_count(HANDLE_FIELDS);
+         let template = v8::ObjectTemplate::new(scope);
+@@ -63,7 +63,7 @@
+ 
+ impl<'s> Handle<'s> {
+     fn new(
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         kind: Local<'s, Value>,
+         payload: Local<'s, Value>,
+     ) -> Result<Self, ValueImportError> {
+@@ -83,7 +83,7 @@
+     }
+ 
+     fn from_value(
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         value: Local<'s, Value>,
+         kind: Local<'s, Value>,
+     ) -> Result<Self, ValueImportError> {
+@@ -99,7 +99,7 @@
+         Ok(Self(object))
+     }
+ 
+-    fn payload(&self, scope: &mut HandleScope<'s>) -> Local<'s, Value> {
++    fn payload(&self, scope: &mut PinScope<'s, '_>) -> Local<'s, Value> {
+         Local::try_from(
+             self.0
+                 .get_internal_field(scope, HANDLE_PAYLOAD)
+@@ -110,7 +110,7 @@
+ 
+     // The private field stores an integer as a V8 Number. Supported string and
+     // array sizes are exactly representable, so this conversion is lossless.
+-    fn position(&self, scope: &mut HandleScope<'s>) -> usize {
++    fn position(&self, scope: &mut PinScope<'s, '_>) -> usize {
+         Local::<v8::Number>::try_from(
+             self.0
+                 .get_internal_field(scope, HANDLE_POSITION)
+@@ -120,7 +120,7 @@
+         .value() as usize
+     }
+ 
+-    fn set_position(&self, scope: &mut HandleScope<'s>, position: usize) {
++    fn set_position(&self, scope: &mut PinScope<'s, '_>, position: usize) {
+         let position = v8::Number::new(scope, position as f64);
+         self.0.set_internal_field(HANDLE_POSITION, position.into());
+     }
+@@ -136,7 +136,7 @@
+ 
+ impl<'s> Builder<'s> {
+     fn from_value(
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         value: Local<'s, Value>,
+         kind: Local<'s, Value>,
+     ) -> Result<Self, ValueImportError> {
+@@ -153,7 +153,7 @@
+ 
+     fn append(
+         &mut self,
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         bytes: &[u8],
+     ) -> Result<(), ValueImportError> {
+         let used = self
+@@ -202,7 +202,7 @@
+ 
+ impl<'s> Reader<'s> {
+     fn from_value(
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         value: Local<'s, Value>,
+         kind: Local<'s, Value>,
+     ) -> Result<Self, ValueImportError> {
+@@ -216,7 +216,7 @@
+         })
+     }
+ 
+-    fn read_code_unit(&mut self, scope: &mut HandleScope<'s>) -> Result<i32, ValueImportError> {
++    fn read_code_unit(&mut self, scope: &mut PinScope<'s, '_>) -> Result<i32, ValueImportError> {
+         let string =
+             Local::<v8::String>::try_from(self.source).map_err(|_| Type("Expected a string"))?;
+         if self.position >= string.length() {
+@@ -236,7 +236,7 @@
+ 
+     fn read_element(
+         &mut self,
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         end: Local<'s, Value>,
+     ) -> Result<Local<'s, Value>, ValueImportError> {
+         // Re-read the live source on each call, preserving mutations after the
+@@ -270,7 +270,7 @@
+     finalizers: RefCell<Vec<v8::Weak<v8::Object>>>,
+ }
+ impl State {
+-    pub(super) fn new(scope: &mut HandleScope) -> anyhow::Result<Self> {
++    pub(super) fn new(scope: &mut PinScope) -> anyhow::Result<Self> {
+         let mut brand = || {
+             let kind = HandleType::new(scope)?;
+             Ok::<_, anyhow::Error>(v8::Global::new(scope, kind.0))
+@@ -287,7 +287,7 @@
+     }
+     fn opaque<'s, T: 'static>(
+         &self,
+-        scope: &mut HandleScope<'s>,
++        scope: &mut PinScope<'s, '_>,
+         kind: Local<'s, Value>,
+         payload: T,
+     ) -> ImportResult<Ref<'s>> {
+@@ -303,13 +303,13 @@
+         Ok(Some(ExternRef::V8(handle.0.into())))
+     }
+ }
+-fn local<'s>(scope: &mut HandleScope<'s>, value: &Ref<'s>) -> Local<'s, Value> {
++fn local<'s>(scope: &mut PinScope<'s, '_>, value: &Ref<'s>) -> Local<'s, Value> {
+     match value {
+         Some(ExternRef::V8(value)) => *value,
+         None => v8::null(scope).into(),
+     }
+ }
+-impl<'s, T> Values<'s> for super::wasm_imports::Context<'_, 's, T> {
++impl<'s, T> Values<'s> for super::wasm_imports::Context<'_, 's, '_, T> {
+     fn string(&mut self, value: &Ref<'s>) -> ImportResult<String> {
+         let value = local(self.scope, value);
+         Ok(value.to_rust_string_lossy(self.scope))
+@@ -486,13 +486,13 @@
+         }
+         crate::v8::initialize(&crate::EngineConfig::default()).unwrap();
+         let isolate = &mut v8::Isolate::new(Default::default());
+-        let scope = &mut HandleScope::new(isolate);
++        v8::scope!(let scope, isolate);
+         let context = v8::Context::new(scope, Default::default());
+         let scope = &mut v8::ContextScope::new(scope, context);
+         let state = State::new(scope).unwrap();
+         let drops = std::rc::Rc::new(Cell::new(0));
+         {
+-            let scope = &mut HandleScope::new(scope);
++            v8::scope!(let scope, scope);
+             let kind = Local::new(scope, &state.instant);
+             state
+                 .opaque(scope, kind.into(), DropCount(std::rc::Rc::clone(&drops)))
+@@ -520,7 +520,7 @@
+     fn builders_and_readers_survive_gc_when_only_wasm_retains_them() {
+         crate::v8::initialize(&crate::EngineConfig::default()).unwrap();
+         let isolate = &mut v8::Isolate::new(Default::default());
+-        let scope = &mut HandleScope::new(isolate);
++        v8::scope!(let scope, isolate);
+         let context = v8::Context::new(scope, Default::default());
+         let scope = &mut v8::ContextScope::new(scope, context);
+         let imports = v8::Object::new(scope);
+@@ -540,7 +540,7 @@
+         test.set_func(
+             scope,
+             "collect",
+-            |scope: &mut HandleScope, _: FunctionCallbackArguments, _: v8::ReturnValue| {
++            |scope: &mut PinScope, _: FunctionCallbackArguments, _: v8::ReturnValue| {
+                 scope.low_memory_notification();
+             },
+         );
+--- a/crates/moonrun/src/v8/wasi.rs
++++ b/crates/moonrun/src/v8/wasi.rs
+@@ -24,7 +24,7 @@
+ 
+ pub(super) fn init_env<'s>(
+     obj: v8::Local<'s, v8::Object>,
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     wasm_file_name: &str,
+     args: &[String],
+     run_context: &V8RunContext,
+--- a/crates/moonrun/src/v8/wasm_imports.rs
++++ b/crates/moonrun/src/v8/wasm_imports.rs
+@@ -28,9 +28,9 @@
+ };
+ use std::{any::Any, convert::Infallible, rc::Rc};
+ 
+-pub(super) struct Registry<'a, 's, T> {
++pub(super) struct Registry<'a, 's, 'i, T> {
+     pub(super) object: v8::Local<'s, v8::Object>,
+-    pub(super) scope: &'a mut v8::HandleScope<'s>,
++    pub(super) scope: &'a mut v8::PinScope<'s, 'i>,
+     pub(super) data: Rc<T>,
+     pub(super) memory: Rc<V8MemoryBinding>,
+     pub(super) termination: crate::run_termination::TerminationRequest,
+@@ -48,7 +48,7 @@
+     name: &'static str,
+ }
+ 
+-impl<T: 'static> ImportRegistry<T> for Registry<'_, '_, T> {
++impl<T: 'static> ImportRegistry<T> for Registry<'_, '_, '_, T> {
+     type Error = Infallible;
+ 
+     fn func_wrap<P: WasmParams, R: WasmResult, F: HostFunction<T, P, R>>(
+@@ -89,14 +89,14 @@
+     }
+ }
+ 
+-pub(super) struct Context<'a, 's, T> {
+-    pub(super) scope: &'a mut v8::HandleScope<'s>,
++pub(super) struct Context<'a, 's, 'i, T> {
++    pub(super) scope: &'a mut v8::PinScope<'s, 'i>,
+     pub(super) values: &'a super::values::State,
+     data: &'a T,
+     memory: &'a V8MemoryBinding,
+     termination: &'a crate::run_termination::TerminationRequest,
+ }
+-impl<'s, T> CallContext<'s, T> for Context<'_, 's, T> {
++impl<'s, T> CallContext<'s, T> for Context<'_, 's, '_, T> {
+     fn with_data(&self, operation: &mut dyn FnMut(&T)) {
+         operation(self.data);
+     }
+@@ -114,7 +114,7 @@
+     }
+ }
+ fn invoke<'s, T, P: WasmParams, R: WasmResult, F: HostFunction<T, P, R>>(
+-    scope: &mut v8::HandleScope<'s>,
++    scope: &mut v8::PinScope<'s, '_>,
+     args: v8::FunctionCallbackArguments<'s>,
+     mut ret: v8::ReturnValue,
+ ) {

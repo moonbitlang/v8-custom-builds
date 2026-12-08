@@ -6,11 +6,8 @@ target=$(rustc -vV | sed -n 's/^host: //p' | tr -d '\r')
 lib=librusty_v8
 ext=a
 case "$target" in
-  aarch64-apple-darwin) clang_base=${CLANG_BASE_PATH:-$(brew --prefix llvm@20)} ;;
-  aarch64-unknown-linux-gnu) clang_base=${CLANG_BASE_PATH:-/usr/lib/llvm-20} ;;
-  x86_64-unknown-linux-gnu) clang_base= ;;
+  aarch64-apple-darwin|x86_64-unknown-linux-gnu|aarch64-unknown-linux-gnu) ;;
   x86_64-pc-windows-msvc)
-    clang_base=
     lib=rusty_v8
     ext=lib
     export DEPOT_TOOLS_WIN_TOOLCHAIN=0
@@ -47,23 +44,23 @@ python tools/ninja_gn_binaries.py --dir "$work/tools"
 
 mkdir -p out/moonrun
 cp "$profile/args.gn" out/moonrun/args.gn
-if [[ -n "$clang_base" ]]; then
+if [[ $target == aarch64-unknown-linux-gnu ]]; then
+  # Chromium publishes its Linux host compiler for x86_64 only.
+  clang_base=${CLANG_BASE_PATH:-/usr/lib/llvm-23}
   version=$("$clang_base/bin/clang" -dumpversion)
   major=${version%%.*}
-  if [[ $target == aarch64-unknown-linux-gnu ]]; then
-    # Keep the archive's glibc requirements independent of the build host.
-    python build/linux/sysroot_scripts/install-sysroot.py --arch=arm64
-    printf 'use_sysroot = true\n' >> out/moonrun/args.gn
-    # Ubuntu and Chromium give the same compiler-rt archive different paths.
-    # Expose the driver's selected archive under GN's name in the scratch tree.
-    builtins=$("$clang_base/bin/clang" --rtlib=compiler-rt --print-libgcc-file-name)
-    test -f "$builtins"
-    runtime="$work/llvm/lib/clang/$major/lib/$target"
-    mkdir -p "$runtime"
-    ln -s "$builtins" "$runtime/libclang_rt.builtins.a"
-    ln -s "$clang_base/bin" "$work/llvm/bin"
-    clang_base="$work/llvm"
-  fi
+  # Keep the archive's glibc requirements independent of the build host.
+  python build/linux/sysroot_scripts/install-sysroot.py --arch=arm64
+  printf 'use_sysroot = true\n' >> out/moonrun/args.gn
+  # Ubuntu and Chromium give the same compiler-rt archive different paths.
+  # Expose the driver's selected archive under GN's name in the scratch tree.
+  builtins=$("$clang_base/bin/clang" --rtlib=compiler-rt --print-libgcc-file-name)
+  test -f "$builtins"
+  runtime="$work/llvm/lib/clang/$major/lib/$target"
+  mkdir -p "$runtime"
+  ln -s "$builtins" "$runtime/libclang_rt.builtins.a"
+  ln -s "$clang_base/bin" "$work/llvm/bin"
+  clang_base="$work/llvm"
   printf 'clang_base_path = "%s"\nclang_version = "%s"\ntreat_warnings_as_errors = false\n' \
     "$clang_base" "$major" >> out/moonrun/args.gn
 else
@@ -72,7 +69,7 @@ fi
 if [[ $target == aarch64-apple-darwin ]]; then
   printf 'target_cpu = "arm64"\nuse_lld = false\n' >> out/moonrun/args.gn
 fi
-gn gen out/moonrun
+gn gen out/moonrun --fail-on-unused-args
 ninja -C out/moonrun -j "${NINJA_JOBS:-3}" rusty_v8
 
 name="${lib}_release_${target}.${ext}.gz"

@@ -1,0 +1,17 @@
+Subject: Link ICU for the rusty_v8 locale and time-zone bindings
+
+The adapter exposes both APIs even with V8 Intl disabled. icui18n
+provides TimeZone and depends on ICU Common for locale handling.
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 9b16d47..6da61fc 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -9,6 +9,7 @@ static_library("rusty_v8") {
+   ]
+   deps = [
+     "//build/config:shared_library_deps",
++    "//third_party/icu:icui18n",
+     "//v8:v8",
+     "//v8:v8_libbase",
+     "//v8:v8_libplatform",

@@ -1,6 +1,6 @@
 # Trimmed V8 for Moonrun
 
-This repository builds a trimmed native archive for Moonrun's default `v8` Cargo feature on Linux (x86_64 and arm64), macOS (arm64) and Windows (x86_64 MSVC). The `rusty_v8` submodule pins the upstream Rust crate's native sources to v137.3.0, including V8 13.7.152.14, the C++ adapter and its build dependencies.
+This repository builds a trimmed native archive for Moonrun's default `v8` Cargo feature on Linux (x86_64 and arm64), macOS (arm64) and Windows (x86_64 MSVC). The `rusty_v8` submodule pins the upstream Rust crate's native sources to v152.2.0, including V8 15.2.124.1, the C++ adapter and its build dependencies.
 
 ## Use a CI artifact
 
@@ -17,17 +17,15 @@ The upstream Rust crate links the selected archive into Moonrun. Moon CI already
 
 ## Build from source
 
-Run `./build.sh` from a Git checkout with Rust and Python 3 installed. On macOS, install the Xcode command line tools and LLVM 20 (`brew install llvm@20`). On arm64 Ubuntu, install `clang-20 llvm-20 lld-20 libclang-rt-20-dev`. On x86_64 Linux and Windows, the script fetches the pinned Chromium Clang. Windows also requires Git Bash, Visual Studio 2022 with the C++ workload, and the Windows SDK. Set `NINJA_JOBS` to adjust parallelism. The script writes the compressed archive, license notices and SHA-256 manifest to `dist/<target>/`.
+Run `./build.sh` from a Git checkout with Rust and Python 3 installed. On macOS, install the Xcode command line tools. On arm64 Ubuntu, install `clang-23 llvm-23 lld-23 libclang-rt-23-dev`. On macOS, x86_64 Linux and Windows, the script fetches the pinned Chromium Clang. Windows also requires Git Bash, Visual Studio 2022 with the C++ workload, and the Windows SDK. Set `NINJA_JOBS` to adjust parallelism. The script writes the compressed archive, license notices and SHA-256 manifest to `dist/<target>/`.
 
 The Linux arm64 build uses Chromium's pinned Debian sysroot to select its glibc headers and libraries. CI links the resulting archive into Moonrun and runs the tests on Ubuntu 22.04 arm64.
 
 The [GN arguments](profiles/moonrun/args.gn) select V8 features and retain the upstream release optimization levels. Each patch targets one upstream checkout. The [patch series](patches/series) lists them in build order.
 
-The rusty_v8 adapter links ICU Common for its locale functions. The V8 profile uses the upstream Wasm compiler. JavaScript source compilation, RegExp compilation and matching, and JavaScript `String.prototype.split` report exceptions. MoonBit string splitting and Regex remain available on Wasm. The profile skips JS TurboFan optimization and uses the general JSON stringifier. The context omits `Temporal` and `Date.prototype.toTemporalInstant`, including when `--harmony-temporal` is set.
+The adapter links ICU for its locale and time-zone APIs. The profile disables V8 Intl and Temporal through GN and keeps upstream JSON.stringify and Wasm optimization. The V8 patches skip JS TurboFan optimization and disable JS source parsing, RegExp compilation and execution, and JS String.prototype.split. MoonBit string splitting and Regex remain available on Wasm.
 
-The [C++ builtin entry patch](patches/v8/0002-share-cpp-builtin-entries.patch) gives builtin dispatch and snapshot generation the same native address for each ID. Feature patches select C++ entries through `BUILTIN_LIST_DISABLED_CPP`. The [Temporal patch](patches/v8/0004-no-temporal.patch) reuses V8's declaration blocks to select those entries. The final three patches disable JS source parsing and RegExp compilation and matching, which V8 Inspector uses for expression evaluation and pattern matching.
-
-Each native runner builds its archive, links a pinned Moonrun against it, and runs the default Moonrun tests and the upstream async suite before uploading the archive.
+CI applies a [test-only Moonrun port](.github/moonrun-v152.patch) to a pinned Moon checkout to use rusty_v8 152's pinned handle scopes. Each native runner links its archive into Moonrun and runs the default and upstream async suites before uploading the archive.
 
 ## Earlier wee8 releases
 

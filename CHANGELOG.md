@@ -3,8 +3,8 @@
 ## Unreleased
 
 - Build a size-optimized rusty_v8 archive for Moonrun on Linux, macOS and Windows. Moonrun consumes the archive through its default `v8` feature and `RUSTY_V8_ARCHIVE`.
-- Trim JavaScript source parsing, RegExp compilation and the optional fast JSON stringifier.
-- Omit the Temporal API and trim its C++ builtins from the Moonrun archive.
+- Pin rusty_v8 152.2.0 on the v152 branch. Trim JavaScript source parsing, TurboFan optimization, String.prototype.split and RegExp compilation and execution.
+- Disable Temporal with the upstream GN switch and keep the default JSON stringifier fast path.
 - Retire the wee8 C adapter, patch series and Rust wrapper from the producer. Earlier wee8 releases are available under their original tags.
 
 ## [0.106.0-moonbit.8] - 2026-10-30

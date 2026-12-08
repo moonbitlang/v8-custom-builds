@@ -3,7 +3,7 @@ name: Check recipe
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [v152]
 
 permissions:
   contents: read

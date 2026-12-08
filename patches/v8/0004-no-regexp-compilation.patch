@@ -6,7 +6,7 @@ catchable exception in both Irregexp and the experimental engine.
 diff --git a/src/regexp/regexp.h b/src/regexp/regexp.h
 --- a/src/regexp/regexp.h
 +++ b/src/regexp/regexp.h
-@@ -71,6 +71,9 @@
+@@ -77,6 +77,9 @@
  
  class RegExp final : public AllStatic {
   public:
@@ -19,27 +19,27 @@ diff --git a/src/regexp/regexp.h b/src/regexp/regexp.h
 diff --git a/src/regexp/regexp.cc b/src/regexp/regexp.cc
 --- a/src/regexp/regexp.cc
 +++ b/src/regexp/regexp.cc
-@@ -202,6 +202,9 @@
-                                           DirectHandle<String> pattern,
-                                           RegExpFlags flags,
+@@ -389,6 +389,9 @@
+                                           DirectHandle<String> original_source,
+                                           regexp::Flags flags,
                                            uint32_t backtrack_limit) {
 +  if constexpr (!RegExp::kAllowCompilation) {
 +    THROW_NEW_ERROR(isolate, NewError(MessageTemplate::kUnsupported));
 +  }
-   DCHECK(pattern->IsFlat());
+   DCHECK(original_source->IsFlat());
  
    // Caching is based only on the pattern and flags, but code also differs when
-@@ -622,6 +625,10 @@
-                                  DirectHandle<IrRegExpData> re_data,
-                                  DirectHandle<String> sample_subject,
-                                  bool is_one_byte) {
+@@ -836,6 +839,10 @@
+                                         DirectHandle<IrRegExpData> re_data,
+                                         DirectHandle<String> sample_subject,
+                                         bool is_one_byte) {
 +  if constexpr (!RegExp::kAllowCompilation) {
 +    isolate->Throw(*isolate->factory()->NewError(MessageTemplate::kUnsupported));
 +    return false;
 +  }
-   // Since we can't abort gracefully during compilation, check for sufficient
-   // stack space (including the additional gap as used for Turbofan
-   // compilation) here in advance.
+   bool has_bytecode = re_data->has_bytecode(is_one_byte);
+   bool needs_initial_compilation = !re_data->has_code(is_one_byte);
+   // Recompile is needed when we're dealing with the first execution of the
 diff --git a/src/regexp/experimental/experimental.cc b/src/regexp/experimental/experimental.cc
 --- a/src/regexp/experimental/experimental.cc
 +++ b/src/regexp/experimental/experimental.cc
@@ -50,8 +50,8 @@ diff --git a/src/regexp/experimental/experimental.cc b/src/regexp/experimental/e
 +#include "src/regexp/regexp.h"
  #include "src/utils/ostreams.h"
  
- namespace v8::internal {
-@@ -78,6 +79,10 @@
+ namespace v8::internal::regexp {
+@@ -81,6 +82,10 @@
  // Compiles source pattern, but doesn't change the regexp object.
  std::optional<CompilationResult> CompileImpl(
      Isolate* isolate, DirectHandle<IrRegExpData> re_data) {
@@ -61,4 +61,4 @@ diff --git a/src/regexp/experimental/experimental.cc b/src/regexp/experimental/e
 +  }
    Zone zone(isolate->allocator(), ZONE_NAME);
  
-   DirectHandle<String> source(re_data->source(), isolate);
+   DirectHandle<String> original_source(re_data->original_source(), isolate);

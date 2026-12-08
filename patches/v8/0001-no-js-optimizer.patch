@@ -5,7 +5,7 @@ The Wasm optimizing compiler has a separate entry point.
 diff --git a/src/codegen/compiler.cc b/src/codegen/compiler.cc
 --- a/src/codegen/compiler.cc
 +++ b/src/codegen/compiler.cc
-@@ -1417,6 +1417,9 @@
+@@ -1321,6 +1321,9 @@
    DCHECK(shared->is_compiled());
  
    if (code_kind == CodeKind::TURBOFAN_JS) {

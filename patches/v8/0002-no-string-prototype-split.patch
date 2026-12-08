@@ -7,9 +7,9 @@ entry uses the same switch so the linker can discard its implementation.
 diff --git a/src/builtins/builtins-string-gen.cc b/src/builtins/builtins-string-gen.cc
 --- a/src/builtins/builtins-string-gen.cc
 +++ b/src/builtins/builtins-string-gen.cc
-@@ -1565,6 +1565,10 @@
+@@ -1624,6 +1624,10 @@
  
- // ES6 section 21.1.3.19 String.prototype.split ( separator, limit )
+ // https://tc39.es/ecma262/#sec-string.prototype.split
  TF_BUILTIN(StringPrototypeSplit, StringBuiltinsAssembler) {
 +  if constexpr (!Builtins::kEnableStringPrototypeSplit) {
 +    ThrowTypeError(GetJSContextParameter(), MessageTemplate::kUnsupported);
@@ -21,7 +21,7 @@ diff --git a/src/builtins/builtins-string-gen.cc b/src/builtins/builtins-string-
 diff --git a/src/builtins/builtins.h b/src/builtins/builtins.h
 --- a/src/builtins/builtins.h
 +++ b/src/builtins/builtins.h
-@@ -84,6 +84,8 @@
+@@ -126,6 +126,8 @@
  
  class Builtins {
   public:
@@ -33,15 +33,15 @@ diff --git a/src/builtins/builtins.h b/src/builtins/builtins.h
 diff --git a/src/runtime/runtime-regexp.cc b/src/runtime/runtime-regexp.cc
 --- a/src/runtime/runtime-regexp.cc
 +++ b/src/runtime/runtime-regexp.cc
-@@ -6,6 +6,7 @@
- 
+@@ -8,6 +8,7 @@
+ #include "hwy/highway.h"
  #include "src/base/small-vector.h"
  #include "src/base/strings.h"
 +#include "src/builtins/builtins.h"
  #include "src/common/message-template.h"
  #include "src/execution/arguments-inl.h"
  #include "src/execution/isolate-inl.h"
-@@ -843,6 +844,10 @@
+@@ -850,6 +851,10 @@
  
  RUNTIME_FUNCTION(Runtime_StringSplit) {
    HandleScope handle_scope(isolate);
@@ -49,6 +49,6 @@ diff --git a/src/runtime/runtime-regexp.cc b/src/runtime/runtime-regexp.cc
 +    THROW_NEW_ERROR_RETURN_FAILURE(isolate,
 +                                   NewTypeError(MessageTemplate::kUnsupported));
 +  }
-   DCHECK_EQ(3, args.length());
+   DCHECK_EQ(4, args.length());
    DirectHandle<String> subject = args.at<String>(0);
    DirectHandle<String> pattern = args.at<String>(1);
