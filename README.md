@@ -68,6 +68,10 @@ Tells the build script where to get binary builds from. Understands `http://`
 and `https://` URLs, and file paths. The default is
 https://github.com/denoland/rusty_v8/releases.
 
+Set `RUSTY_V8_MIRROR_TAG` to the mirror's exact release tag when its native
+build is versioned separately from the Rust crate. The archive and bindings
+use the same tag, which defaults to `v<Cargo package version>`.
+
 File-based mirrors are good for using cached downloads. First, point the
 environment variable to a suitable location:
 

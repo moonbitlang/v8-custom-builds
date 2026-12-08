@@ -40,6 +40,7 @@ fn main() {
     "OUT_DIR",
     "RUSTY_V8_ARCHIVE",
     "RUSTY_V8_MIRROR",
+    "RUSTY_V8_MIRROR_TAG",
     "RUSTY_V8_SRC_BINDING_PATH",
     "SCCACHE",
     "V8_FORCE_DEBUG",
@@ -434,6 +435,11 @@ fn static_lib_name(suffix: &str) -> String {
   }
 }
 
+fn prebuilt_release_tag() -> String {
+  env::var("RUSTY_V8_MIRROR_TAG")
+    .unwrap_or_else(|_| format!("v{}", env!("CARGO_PKG_VERSION")))
+}
+
 fn static_lib_url() -> String {
   if let Ok(custom_archive) = env::var("RUSTY_V8_ARCHIVE") {
     return custom_archive;
@@ -441,12 +447,12 @@ fn static_lib_url() -> String {
   let default_base = "https://github.com/denoland/rusty_v8/releases/download";
   let base =
     env::var("RUSTY_V8_MIRROR").unwrap_or_else(|_| default_base.into());
-  let version = env::var("CARGO_PKG_VERSION").unwrap();
+  let tag = prebuilt_release_tag();
   let target = env::var("TARGET").unwrap();
   let profile = prebuilt_profile();
   let features = prebuilt_features_suffix();
   format!(
-    "{base}/v{version}/{}.gz",
+    "{base}/{tag}/{}.gz",
     static_lib_name(&format!("{features}_{profile}_{target}")),
   )
 }
@@ -715,8 +721,8 @@ fn print_prebuilt_src_binding_path() {
   let src_binding_path = get_dirs().root.join("gen").join(name.clone());
 
   if let Ok(base) = env::var("RUSTY_V8_MIRROR") {
-    let version = env::var("CARGO_PKG_VERSION").unwrap();
-    let url = format!("{base}/v{version}/{name}");
+    let tag = prebuilt_release_tag();
+    let url = format!("{base}/{tag}/{name}");
     download_file(&url, &src_binding_path);
   }
 
