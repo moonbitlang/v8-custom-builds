@@ -38,7 +38,7 @@ jobs:
           - target: x86_64-unknown-linux-gnu
             runner: ubuntu-22.04
           - target: aarch64-unknown-linux-gnu
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-22.04-arm
           - target: aarch64-apple-darwin
             runner: macos-15
           - target: x86_64-pc-windows-msvc
@@ -70,6 +70,8 @@ jobs:
       - name: Install native Linux arm64 compiler
         if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: |
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyrings/apt.llvm.org.asc >/dev/null
+          echo 'deb [signed-by=/etc/apt/keyrings/apt.llvm.org.asc] https://apt.llvm.org/jammy/ llvm-toolchain-jammy-20 main' | sudo tee /etc/apt/sources.list.d/llvm-20.list
           sudo apt-get update
           sudo apt-get install -y clang-20 llvm-20 lld-20 libclang-rt-20-dev
       - name: Build native archive

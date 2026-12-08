@@ -51,6 +51,9 @@ if [[ -n "$clang_base" ]]; then
   version=$("$clang_base/bin/clang" -dumpversion)
   major=${version%%.*}
   if [[ $target == aarch64-unknown-linux-gnu ]]; then
+    # Keep the archive's glibc requirements independent of the build host.
+    python build/linux/sysroot_scripts/install-sysroot.py --arch=arm64
+    printf 'use_sysroot = true\n' >> out/moonrun/args.gn
     # Ubuntu and Chromium give the same compiler-rt archive different paths.
     # Expose the driver's selected archive under GN's name in the scratch tree.
     builtins=$("$clang_base/bin/clang" --rtlib=compiler-rt --print-libgcc-file-name)
