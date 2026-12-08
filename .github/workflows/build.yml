@@ -5,7 +5,6 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - '.gitmodules'
-      - '.github/moonrun-v152.patch'
       - 'build.sh'
       - 'patches/**'
       - 'profiles/moonrun/**'
@@ -15,7 +14,6 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - '.gitmodules'
-      - '.github/moonrun-v152.patch'
       - 'build.sh'
       - 'patches/**'
       - 'profiles/moonrun/**'
@@ -79,11 +77,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: moonbitlang/moon
-          ref: 0fa66b0057e940fb6acc71fabe5140d8b3285a9e
+          ref: 003a55b99d9232c9b1d7bf768e8c691d2797edce # moonbitlang/moon#1471
           path: moon
           submodules: true
-      - name: Apply the Moonrun 152 API port
-        run: git -C moon apply ../.github/moonrun-v152.patch
       - name: Select the native archive for Moonrun
         run: |
           python - <<'PY' >> "$GITHUB_ENV"

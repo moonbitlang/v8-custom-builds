@@ -1,13 +1,21 @@
-Subject: Build the ICU bindings only with V8 Intl support
+Subject: Preserve the rusty_v8 ICU entry points in Intl-disabled builds
 
-Moonrun does not call the ICU locale, time-zone or data APIs. Guard the
-optional bindings so an Intl-disabled build can use the upstream GN
-dependency graph without linking ICU.
+The stock Rust crate references four native locale and time-zone functions.
+MSVC resolves those references even when Moonrun does not call them. Keep
+the C ABI and fail immediately if an ICU client uses this Wasm-only build.
 
 diff --git a/src/binding.cc b/src/binding.cc
 --- a/src/binding.cc
 +++ b/src/binding.cc
-@@ -15,9 +15,11 @@
+@@ -4,6 +4,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstdlib>
+ #include <map>
+ #include <memory>
+ #include <mutex>
+@@ -15,9 +16,11 @@
  #include "cppgc/platform.h"
  #include "libplatform/libplatform.h"
  #include "support.h"
@@ -19,19 +27,25 @@ diff --git a/src/binding.cc b/src/binding.cc
  #include "v8-callbacks.h"
  #include "v8-cppgc.h"
  #include "v8-fast-api-calls.h"
-@@ -4504,6 +4506,7 @@
- 
+@@ -4505,6 +4508,7 @@
  // icu
  
-+#ifdef V8_INTL_SUPPORT
  extern "C" {
++#ifdef V8_INTL_SUPPORT
  
  size_t icu_get_default_locale(char* output, size_t output_len) {
-@@ -4555,6 +4558,7 @@
+   const icu::Locale& default_locale = icu::Locale::getDefault();
+@@ -4554,6 +4558,13 @@
+   return true;
  }
  
- }  // extern "C"
++#else
++// rusty_v8 references these entry points even when Moonrun never calls them.
++size_t icu_get_default_locale(char*, size_t) { std::abort(); }
++void icu_set_default_locale(const char*) { std::abort(); }
++size_t icu_get_default_time_zone(char*, size_t) { std::abort(); }
++bool icu_set_default_time_zone(const char*) { std::abort(); }
 +#endif  // V8_INTL_SUPPORT
+ }  // extern "C"
  
  // v8::PropertyDescriptor
- 
