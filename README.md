@@ -23,7 +23,7 @@ The Linux arm64 build uses Chromium's pinned Debian sysroot to select its glibc 
 
 The [GN arguments](profiles/moonrun/args.gn) select V8 features and retain the upstream release optimization levels. Each patch targets one upstream checkout. The [patch series](patches/series) lists them in build order.
 
-The adapter still links ICU, but Moonrun ships only ICU's stub data. The profile disables V8 Intl and Temporal through GN and keeps upstream JSON.stringify and Wasm optimization. The V8 patches skip JS TurboFan optimization and disable JS source parsing, RegExp compilation and execution, and JS String.prototype.split. MoonBit string splitting and Regex remain available on Wasm.
+The native archive omits ICU and its data. Clients that call `v8::icu` functions need an ICU-enabled archive. The profile disables V8 Intl and Temporal through GN and keeps upstream JSON.stringify and Wasm optimization. The V8 patches skip JS TurboFan optimization and disable JS source parsing, RegExp compilation and execution, and JS String.prototype.split. MoonBit string splitting and Regex remain available on Wasm.
 
 CI applies a [test-only Moonrun port](.github/moonrun-v152.patch) to a pinned Moon checkout to use rusty_v8 152's pinned handle scopes. Each native runner links its archive into Moonrun and runs the default and upstream async suites before uploading the archive.
 

@@ -1,4 +1,4 @@
-rusty_v8/0001-link-icu-i18n.patch
+rusty_v8/0001-guard-icu-bindings.patch
 v8/0001-no-js-optimizer.patch
 v8/0002-no-string-prototype-split.patch
 v8/0003-no-js-source-parser.patch

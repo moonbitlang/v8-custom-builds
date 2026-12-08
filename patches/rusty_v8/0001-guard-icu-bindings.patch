@@ -1,0 +1,37 @@
+Subject: Build the ICU bindings only with V8 Intl support
+
+Moonrun does not call the ICU locale, time-zone or data APIs. Guard the
+optional bindings so an Intl-disabled build can use the upstream GN
+dependency graph without linking ICU.
+
+diff --git a/src/binding.cc b/src/binding.cc
+--- a/src/binding.cc
++++ b/src/binding.cc
+@@ -15,9 +15,11 @@
+ #include "cppgc/platform.h"
+ #include "libplatform/libplatform.h"
+ #include "support.h"
++#ifdef V8_INTL_SUPPORT
+ #include "unicode/locid.h"
+ #include "unicode/timezone.h"
+ #include "unicode/unistr.h"
++#endif  // V8_INTL_SUPPORT
+ #include "v8-callbacks.h"
+ #include "v8-cppgc.h"
+ #include "v8-fast-api-calls.h"
+@@ -4504,6 +4506,7 @@
+ 
+ // icu
+ 
++#ifdef V8_INTL_SUPPORT
+ extern "C" {
+ 
+ size_t icu_get_default_locale(char* output, size_t output_len) {
+@@ -4555,6 +4558,7 @@
+ }
+ 
+ }  // extern "C"
++#endif  // V8_INTL_SUPPORT
+ 
+ // v8::PropertyDescriptor
+ 

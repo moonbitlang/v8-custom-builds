@@ -4,8 +4,6 @@ v8_monolithic = true
 use_custom_libcxx = true
 use_glib = false
 v8_enable_i18n_support = false
-# Use ICU's stub data. Moonrun ships without an external ICU data file.
-icu_use_data_file = true
 v8_enable_maglev = false
 v8_enable_sparkplug = false
 v8_enable_disassembler = false
